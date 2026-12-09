@@ -24,22 +24,25 @@ abstract class AnalysisOfVariancePeriodogramComputer extends PeriodogramComputer
     /** The sum of weights per bin */
     private final double[] sumOfWeightsPerBin;
 
-    /** The mean of observations in a bin */
+    /** The mean of observations in every bin */
     private final double[] meanOfObservationsInBin;
 
+    /** The square of observations in every bin */
     private final double[] sumOfSquareObservationsInBin;
 
+    /** The current frequency */
     private double currentFrequency;
 
     /**
      * The class constructor.
      *
+     * @param inputNumberOfBins             : The number of phases bins
      * @param inputObservationDates         : the observation dates.
-     * @param startFrequency                : the start frequency in the grid of
+     * @param inputLowestFrequency          : the lowest frequency in the grid of
      *                                      trial frequencies.
-     * @param stepFrequency                 : the step frequency in the grid of
+     * @param inputStepFrequency            : the step frequency in the grid of
      *                                      trial frequencies.
-     * @param indexStartFrequency           : the index of start frequency for the
+     * @param inputNumberOfShiftFrequencies : the index of start frequency for the
      *                                      current thread in the grid of trial
      *                                      frequencies.
      * @param inputNumberOfTrialFrequencies : the number of trial frequencies for
@@ -62,7 +65,9 @@ abstract class AnalysisOfVariancePeriodogramComputer extends PeriodogramComputer
     }
 
     /**
-     * Compute the periodogram value.
+     * Compute the periodogram value. Unit weighting scheme.
+     *
+     * @param meanSubtractedObservations : the mean subtracted observations.
      *
      * @return the periodogram value.
      */
@@ -112,7 +117,10 @@ abstract class AnalysisOfVariancePeriodogramComputer extends PeriodogramComputer
     }
 
     /**
-     * Compute the periodogram value.
+     * Compute the periodogram value. Error bar weighting scheme.
+     *
+     * @param weights                    : the statistical weights.
+     * @param meanSubtractedObservations : the mean subtracted observations.
      *
      * @return the periodogram value.
      */

@@ -15,7 +15,8 @@ public final class AnalysisOfVariancePeriodogramLauncher extends PeriodogramLaun
     /**
      * The class constructor
      *
-     * @param inputFrequencyGrid : The input grid of trial frequencies. *
+     * @param inputFrequencyGrid : The input grid of trial frequencies.
+     * @param inputNumberOfBins  : The number of phases bins
      * @param dates              : the observation dates.
      */
     public AnalysisOfVariancePeriodogramLauncher(final FrequencyGrid inputFrequencyGrid, final int inputNumberOfBins,
@@ -27,8 +28,10 @@ public final class AnalysisOfVariancePeriodogramLauncher extends PeriodogramLaun
     /**
      * The class constructor
      *
-     * @param inputFrequencyGrid : The input grid of trial frequencies. *
+     * @param inputFrequencyGrid : The input grid of trial frequencies.
+     * @param inputNumberOfBins  : The number of phases bins
      * @param dates              : the observation dates.
+     * @param errorBars          : The error bars.
      */
     public AnalysisOfVariancePeriodogramLauncher(final FrequencyGrid inputFrequencyGrid, final int inputNumberOfBins,
             final double[] dates, final double[] errorBars) {
@@ -37,10 +40,12 @@ public final class AnalysisOfVariancePeriodogramLauncher extends PeriodogramLaun
     }
 
     /**
-     * The class constructor
+     * The class constructor. Error bar weighting case.
      *
      * @param inputFrequencyGrid   : The input grid of trial frequencies.
+     * @param inputNumberOfBins    : The number of phases bins
      * @param dates                : the observation dates.
+     * @param errorBars            : The error bars.
      * @param inputNumberOfThreads : the number of threads.
      */
     public AnalysisOfVariancePeriodogramLauncher(final FrequencyGrid inputFrequencyGrid, final int inputNumberOfBins,
@@ -58,9 +63,10 @@ public final class AnalysisOfVariancePeriodogramLauncher extends PeriodogramLaun
     }
 
     /**
-     * The class constructor
+     * The class constructor. Unit weighting case.
      *
      * @param inputFrequencyGrid   : The input grid of trial frequencies.
+     * @param inputNumberOfBins    : The number of phases bins
      * @param dates                : the observation dates.
      * @param inputNumberOfThreads : the number of threads.
      */
@@ -142,6 +148,14 @@ public final class AnalysisOfVariancePeriodogramLauncher extends PeriodogramLaun
         return combineECDFsMaximum(numberOfMonteCarloRealisations);
     }
 
+    /**
+     * Fill the statistics.
+     *
+     * @param observations : The observations.
+     *
+     * @return Nothing in this case (all has been done in the preparation of
+     *         observations).
+     */
     @Override
     protected double fillStatistics(final double[] observations) {
 
