@@ -8,10 +8,6 @@ package periodfinder.module.algebraic;
  */
 public final class SymmetricMatrix {
 
-    // We replace the logger by System.out.println
-    // private static final Logger LOGGER =
-    // LogManager.getLogger(SymmetricMatrix.class);
-
     /** the data array */
     protected final double[][] data;
 
@@ -21,7 +17,7 @@ public final class SymmetricMatrix {
     /**
      * Class constructor
      *
-     * @param inputDimension = int : the matrix dimension
+     * @param inputDimension : the matrix dimension
      */
     public SymmetricMatrix(final int inputDimension) {
 

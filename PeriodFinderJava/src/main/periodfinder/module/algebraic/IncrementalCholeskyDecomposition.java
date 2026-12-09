@@ -208,6 +208,9 @@ public final class IncrementalCholeskyDecomposition {
         return false;
     }
 
+    /**
+     * Reset the decomposition
+     */
     public void reset() {
         matrixL.reset();
         workingCopy.reset();
