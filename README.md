@@ -1,5 +1,8 @@
 # PeriodFinder
-Algorithms to derive periods for astronomical data
+This is a Java library for computing periodograms of astronomical data.
+
+Authors : Yassine Damerdji - Amel Benali - Amina Boulkaboul - Rayane Djouadi - Dalel Aberkane.
 
 
+4)
 5) AnalysisOfVariance : Schwarzenberg-Czerny 1989MNRAS.241..153S
