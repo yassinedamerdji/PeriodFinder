@@ -8,36 +8,41 @@ import periodfinder.module.tools.UsefulFunctions;
  * This class implements the conditional entropy periodogram following: Graham
  * et al 2013.
  *
- * @author Y. Damerdji
+ * @author R. Djouadi /Y. Damerdji
  */
 final class ConditionalEntropyPeriodogramComputer extends PeriodogramComputer {
 
-    /*
-     * The overlapping phase bins (width 0.2, step 0.1) are built from the base bins
-     * (width 0.1): overlapping bin iPhase = base bins (iPhase - 1) and iPhase
-     */
-
-    /* The number of points per (base phase bin, flux bin) */
+    /** The matrix of counts */
     private final int[][] counts;
 
+    /** The number of phases bins */
     private final int numberOfPhaseBins;
 
+    /** numberOfBins - 1 */
     private final int numberOfPhaseBinsMinusOne;
 
+    /** The number of flux bins */
     private final int numberOfFluxBins;
 
+    /** numberOfFluxBins - 1 */
     private final int numberOfFluxBinsMinusOne;
 
+    /** The current frequency */
     private double currentFrequency;
 
     /**
      * The class constructor.
      *
+     * @param inputNumberOfPhaseBins        : The number of phases bins
+     * @param inputNumberOfFluxBins         : The number of flux bins
      * @param inputObservationDates         : the observation dates.
-     * @param inputStartFrequency           : the start frequency in the grid of
+     * @param inputLowestFrequency          : the lowest frequency in the grid of
      *                                      trial frequencies.
      * @param inputStepFrequency            : the step frequency in the grid of
      *                                      trial frequencies.
+     * @param inputNumberOfShiftFrequencies : the index of start frequency for the
+     *                                      current thread in the grid of trial
+     *                                      frequencies.
      * @param inputNumberOfTrialFrequencies : the number of trial frequencies for
      *                                      the current thread.
      */
@@ -57,7 +62,11 @@ final class ConditionalEntropyPeriodogramComputer extends PeriodogramComputer {
     }
 
     /**
-     * Compute the periodogram value.
+     * Compute the periodogram value. Unit weighting scheme.
+     *
+     * @param standardizedObservations : the standardized observations
+     *                                 ((observations - min) / (max - min)).
+     * @param notNeeded                : A not needed value (might be NaN)
      *
      * @return the periodogram value.
      */

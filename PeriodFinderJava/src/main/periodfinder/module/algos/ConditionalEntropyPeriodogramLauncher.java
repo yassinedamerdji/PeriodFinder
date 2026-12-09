@@ -4,22 +4,26 @@ import periodfinder.module.containers.FrequencyGrid;
 import periodfinder.module.containers.ObservationStatistics;
 
 /**
- * This is the entry point to select and launch the periodogram of ECDF
- * computation.
+ * This is the entry point to the Conditional Entropy Periodogram, launching the
+ * periodogram of ECDF computation.
  *
  * @author Y. Damerdji
  */
 public final class ConditionalEntropyPeriodogramLauncher extends PeriodogramLauncher {
 
+    /** The number of phase bins */
     private final int numberOfPhaseBins;
 
+    /** The number of flux bins */
     private final int numberOfFluxBins;
 
     /**
      * The class constructor
      *
-     * @param inputFrequencyGrid : The input grid of trial frequencies. *
-     * @param dates              : the observation dates.
+     * @param inputFrequencyGrid     : The input grid of trial frequencies.
+     * @param inputNumberOfPhaseBins : The number of phases bins
+     * @param inputNumberOfFluxBins  : The number of flux bins
+     * @param dates                  : the observation dates.
      */
     public ConditionalEntropyPeriodogramLauncher(final FrequencyGrid inputFrequencyGrid,
             final int inputNumberOfPhaseBins, final int inputNumberOfFluxBins, final double[] dates) {
@@ -31,9 +35,11 @@ public final class ConditionalEntropyPeriodogramLauncher extends PeriodogramLaun
     /**
      * The class constructor
      *
-     * @param inputFrequencyGrid   : The input grid of trial frequencies.
-     * @param dates                : the observation dates.
-     * @param inputNumberOfThreads : the number of threads.
+     * @param inputFrequencyGrid     : The input grid of trial frequencies.
+     * @param inputNumberOfPhaseBins : The number of phases bins
+     * @param inputNumberOfFluxBins  : The number of flux bins
+     * @param dates                  : the observation dates.
+     * @param inputNumberOfThreads   : the number of threads.
      */
     public ConditionalEntropyPeriodogramLauncher(final FrequencyGrid inputFrequencyGrid,
             final int inputNumberOfPhaseBins, final int inputNumberOfFluxBins, final double[] dates,
@@ -91,21 +97,42 @@ public final class ConditionalEntropyPeriodogramLauncher extends PeriodogramLaun
         return combineECDFsMinimum(numberOfMonteCarloRealisations);
     }
 
+    /**
+     * Fill the statistics.
+     *
+     * @param observations : The observations.
+     *
+     * @return Nothing in this case (all has been done in the preparation of
+     *         observations).
+     */
     @Override
     protected double fillStatistics(final double[] observations) {
-
-        // Standardize observations
         return Double.NaN;
     }
 
+    /**
+     * Preprocessing of the observations. We standardize the observations = subtract
+     * the minimum and divide by the range. The modifications are inline.
+     *
+     * @param observations : The observations.
+     *
+     */
     @Override
     protected void preprocessObservationInlineUnitWeights(final double[] observations) {
         ObservationStatistics.standardizeInLine(observations);
     }
 
+    /**
+     * Preprocessing of the observations. We standardize the observations = subtract
+     * the minimum and divide by the range.
+     *
+     * @param observations : The observations.
+     *
+     * @return The standardized observations.
+     *
+     */
     @Override
     protected double[] preprocessObservationUnitWeights(final double[] observations) {
-        // Mean subtraction is not needed
         return ObservationStatistics.standardize(observations);
     }
 }

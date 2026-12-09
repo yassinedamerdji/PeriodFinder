@@ -10,6 +10,7 @@ import periodfinder.module.containers.FrequencyGrid;
  */
 public final class AnalysisOfVariancePeriodogramLauncher extends PeriodogramLauncher {
 
+    /** The number of phase bins */
     private final int numberOfBins;
 
     /**
