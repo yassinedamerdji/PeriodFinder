@@ -1,8 +1,10 @@
 package periodfinder.module.algos;
 
 /**
- * This class implements the least square periodogram following: Lafler & Kinman
- * 1965ApJS...11..216L.
+ * This class implements the Analysis of Variance periodogram following:
+ * Schwarzenberg-Czerny 1989MNRAS.241..153S. This is a subclass in which we
+ * apply a weighting by error bars scheme.
+ *
  *
  * @author Y. Damerdji
  */
@@ -13,12 +15,13 @@ final class AnalysisOfVarianceWeightedPeriodogramComputer extends AnalysisOfVari
     /**
      * The class constructor.
      *
+     * @param inputNumberOfBins             : The number of phases bins
      * @param inputObservationDates         : the observation dates.
-     * @param startFrequency                : the start frequency in the grid of
+     * @param inputLowestFrequency          : the lowest frequency in the grid of
      *                                      trial frequencies.
-     * @param stepFrequency                 : the step frequency in the grid of
+     * @param inputStepFrequency            : the step frequency in the grid of
      *                                      trial frequencies.
-     * @param indexStartFrequency           : the index of start frequency for the
+     * @param inputNumberOfShiftFrequencies : the index of start frequency for the
      *                                      current thread in the grid of trial
      *                                      frequencies.
      * @param inputNumberOfTrialFrequencies : the number of trial frequencies for
@@ -37,7 +40,10 @@ final class AnalysisOfVarianceWeightedPeriodogramComputer extends AnalysisOfVari
     }
 
     /**
-     * Compute the periodogram value.
+     * Compute the periodogram value. Unit weighting scheme.
+     *
+     * @param meanSubtractedObservations : the mean subtracted observations.
+     * @param notNeeded                  : A not needed value (might be NaN)
      *
      * @return the periodogram value.
      */

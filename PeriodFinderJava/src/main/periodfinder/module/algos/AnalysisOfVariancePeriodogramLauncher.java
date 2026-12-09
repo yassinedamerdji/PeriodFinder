@@ -3,8 +3,8 @@ package periodfinder.module.algos;
 import periodfinder.module.containers.FrequencyGrid;
 
 /**
- * This is the entry point to select and launch the periodogram of ECDF
- * computation.
+ * This is the entry point to the Analysis Of Variance Periodogram, launching
+ * the periodogram of ECDF computation.
  *
  * @author Y. Damerdji
  */
