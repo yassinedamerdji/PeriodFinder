@@ -1,7 +1,7 @@
 package periodfinder.module.containers;
 
 /**
- * Class to store cosin and sinus of an angle
+ * Container class of cosin and sinus of an angle
  *
  * @author Y. Damerdji
  *
@@ -11,7 +11,9 @@ public final class TrigonometricNumber {
     /**
      * Allocate array of TrigonometricNumber
      *
-     * @param theArray = TrigonometricNumber[] : The array of TrigonometricNumber
+     * @param lengthOfArray : the length of the array.
+     *
+     * @return theArray : The array of TrigonometricNumber
      */
     public static TrigonometricNumber[] allocateArray(final int lengthOfArray) {
 
@@ -42,7 +44,7 @@ public final class TrigonometricNumber {
     /**
      * Class constructor
      *
-     * @param theAngle = double : the angle
+     * @param theAngle : the angle
      */
     public TrigonometricNumber(final double theAngle) {
 
@@ -53,7 +55,7 @@ public final class TrigonometricNumber {
     /**
      * Copy an other number in the current number
      *
-     * @param anotherTrigonometricNumber = TrigonometricNumber : An other number
+     * @param anotherTrigonometricNumber : An other number
      */
     public void copy(final TrigonometricNumber anotherTrigonometricNumber) {
 
@@ -82,7 +84,7 @@ public final class TrigonometricNumber {
     /**
      * Set the angle
      *
-     * @param theAngle = double : the angle
+     * @param theAngle : the angle
      */
     public void setAngle(final double theAngle) {
 
