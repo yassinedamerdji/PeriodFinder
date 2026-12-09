@@ -6,7 +6,7 @@ import periodfinder.module.tools.UsefulFunctions;
 
 /**
  * This class implements the conditional entropy periodogram following: Graham
- * et al 2013.
+ * 2013MNRAS.434.3423G.
  *
  * @author R. Djouadi /Y. Damerdji
  */
