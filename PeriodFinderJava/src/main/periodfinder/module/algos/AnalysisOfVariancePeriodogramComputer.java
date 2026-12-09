@@ -5,21 +5,26 @@ import java.util.Arrays;
 import periodfinder.module.tools.UsefulFunctions;
 
 /**
- * This class implements the least square periodogram following: Lafler & Kinman
- * 1965ApJS...11..216L.
+ * This class implements the Analysis of Variance periodogram following:
+ * Schwarzenberg-Czerny 1989MNRAS.241..153S.
  *
  * @author Y. Damerdji
  */
-abstract class AnalyseOfVariancePeriodogramComputer extends PeriodogramComputer {
+abstract class AnalysisOfVariancePeriodogramComputer extends PeriodogramComputer {
 
+    /** The number of phases bins */
     private final int numberOfBins;
 
+    /** numberOfBins - 1 */
     private final int numberOfBinsMinusOne;
 
+    /** numberOfObservations - numberOfBins */
     private final int nMinusNumberOfBins;
 
+    /** The sum of weights per bin */
     private final double[] sumOfWeightsPerBin;
 
+    /** The mean of observations in a bin */
     private final double[] meanOfObservationsInBin;
 
     private final double[] sumOfSquareObservationsInBin;
@@ -40,7 +45,7 @@ abstract class AnalyseOfVariancePeriodogramComputer extends PeriodogramComputer 
      * @param inputNumberOfTrialFrequencies : the number of trial frequencies for
      *                                      the current thread.
      */
-    protected AnalyseOfVariancePeriodogramComputer(final int inputNumberOfBins, final double[] inputObservationDates,
+    protected AnalysisOfVariancePeriodogramComputer(final int inputNumberOfBins, final double[] inputObservationDates,
             final double inputLowestFrequency, final double inputStepFrequency, final int inputNumberOfShiftFrequencies,
             final int inputNumberOfTrialFrequencies) {
 

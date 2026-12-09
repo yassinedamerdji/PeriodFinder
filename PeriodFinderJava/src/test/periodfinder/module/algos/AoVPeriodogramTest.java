@@ -66,13 +66,13 @@ public class AoVPeriodogramTest {
         final FrequencyGrid theFrequencyGrid = new FrequencyGrid(dates, 1, 1);
 
         /* Mono-thread */
-        final AnalyseOfVariancePeriodogramLauncher theLauncherAoV1 = new AnalyseOfVariancePeriodogramLauncher(
+        final AnalysisOfVariancePeriodogramLauncher theLauncherAoV1 = new AnalysisOfVariancePeriodogramLauncher(
                 theFrequencyGrid, NUMBER_OF_BINS, dates);
         final double[] ecdf1 = theLauncherAoV1.computeECDF(numberOfMC, randomSeed);
         assertEquals(ecdf1.length, numberOfMC);
 
         /* Multi-thread */
-        final AnalyseOfVariancePeriodogramLauncher theLauncherAoV2 = new AnalyseOfVariancePeriodogramLauncher(
+        final AnalysisOfVariancePeriodogramLauncher theLauncherAoV2 = new AnalysisOfVariancePeriodogramLauncher(
                 theFrequencyGrid, NUMBER_OF_BINS, dates, numberOfThreads);
         final double[] ecdf2 = theLauncherAoV2.computeECDF(numberOfMC, randomSeed);
         assertEquals(ecdf2.length, numberOfMC);
@@ -100,13 +100,13 @@ public class AoVPeriodogramTest {
         final double[] observations = makeSine(dates, trueFrequency);
 
         /* Mono-thread */
-        final AnalyseOfVariancePeriodogramLauncher theLauncherAoV1 = new AnalyseOfVariancePeriodogramLauncher(
+        final AnalysisOfVariancePeriodogramLauncher theLauncherAoV1 = new AnalysisOfVariancePeriodogramLauncher(
                 theFrequencyGrid, NUMBER_OF_BINS, dates);
         final double[] peridogram1 = theLauncherAoV1.computePeriodogram(observations);
         assertEquals(peridogram1.length, trialFrequencies.length);
 
         /* Multi-thread */
-        final AnalyseOfVariancePeriodogramLauncher theLauncherAoV2 = new AnalyseOfVariancePeriodogramLauncher(
+        final AnalysisOfVariancePeriodogramLauncher theLauncherAoV2 = new AnalysisOfVariancePeriodogramLauncher(
                 theFrequencyGrid, NUMBER_OF_BINS, dates, numberOfThreads);
         final double[] peridogram2 = theLauncherAoV2.computePeriodogram(observations);
         assertEquals(peridogram2.length, trialFrequencies.length);
@@ -114,13 +114,13 @@ public class AoVPeriodogramTest {
         /* Mono-thread with error bars */
         final double[] errorBars = new double[numberOfMeasurements];
         Arrays.fill(errorBars, 1.);
-        final AnalyseOfVariancePeriodogramLauncher theLauncherAoV3 = new AnalyseOfVariancePeriodogramLauncher(
+        final AnalysisOfVariancePeriodogramLauncher theLauncherAoV3 = new AnalysisOfVariancePeriodogramLauncher(
                 theFrequencyGrid, NUMBER_OF_BINS, dates, errorBars);
         final double[] peridogram3 = theLauncherAoV3.computePeriodogram(observations);
         assertEquals(peridogram3.length, trialFrequencies.length);
 
         /* Mono-thread with error bars */
-        final AnalyseOfVariancePeriodogramLauncher theLauncherAoV4 = new AnalyseOfVariancePeriodogramLauncher(
+        final AnalysisOfVariancePeriodogramLauncher theLauncherAoV4 = new AnalysisOfVariancePeriodogramLauncher(
                 theFrequencyGrid, NUMBER_OF_BINS, dates, errorBars, numberOfThreads);
         final double[] peridogram4 = theLauncherAoV4.computePeriodogram(observations);
         assertEquals(peridogram4.length, trialFrequencies.length);

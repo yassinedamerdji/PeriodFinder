@@ -6,7 +6,7 @@ package periodfinder.module.algos;
  *
  * @author Y. Damerdji
  */
-final class AnalyseOfVarianceUnitWeightPeriodogramComputer extends AnalyseOfVariancePeriodogramComputer {
+final class AnalysisOfVarianceUnitWeightPeriodogramComputer extends AnalysisOfVariancePeriodogramComputer {
 
     /**
      * The class constructor.
@@ -22,7 +22,7 @@ final class AnalyseOfVarianceUnitWeightPeriodogramComputer extends AnalyseOfVari
      * @param inputNumberOfTrialFrequencies : the number of trial frequencies for
      *                                      the current thread.
      */
-    protected AnalyseOfVarianceUnitWeightPeriodogramComputer(final int inputNumberOfBins,
+    protected AnalysisOfVarianceUnitWeightPeriodogramComputer(final int inputNumberOfBins,
             final double[] inputObservationDates, final double inputLowestFrequency, final double inputStepFrequency,
             final int inputNumberOfShiftFrequencies, final int inputNumberOfTrialFrequencies) {
 

@@ -8,7 +8,7 @@ import periodfinder.module.containers.FrequencyGrid;
  *
  * @author Y. Damerdji
  */
-public final class AnalyseOfVariancePeriodogramLauncher extends PeriodogramLauncher {
+public final class AnalysisOfVariancePeriodogramLauncher extends PeriodogramLauncher {
 
     private final int numberOfBins;
 
@@ -18,7 +18,7 @@ public final class AnalyseOfVariancePeriodogramLauncher extends PeriodogramLaunc
      * @param inputFrequencyGrid : The input grid of trial frequencies. *
      * @param dates              : the observation dates.
      */
-    public AnalyseOfVariancePeriodogramLauncher(final FrequencyGrid inputFrequencyGrid, final int inputNumberOfBins,
+    public AnalysisOfVariancePeriodogramLauncher(final FrequencyGrid inputFrequencyGrid, final int inputNumberOfBins,
             final double[] dates) {
 
         this(inputFrequencyGrid, inputNumberOfBins, dates, PeriodogramLauncher.DEFAULT_NUMBER_OF_THREADS);
@@ -30,7 +30,7 @@ public final class AnalyseOfVariancePeriodogramLauncher extends PeriodogramLaunc
      * @param inputFrequencyGrid : The input grid of trial frequencies. *
      * @param dates              : the observation dates.
      */
-    public AnalyseOfVariancePeriodogramLauncher(final FrequencyGrid inputFrequencyGrid, final int inputNumberOfBins,
+    public AnalysisOfVariancePeriodogramLauncher(final FrequencyGrid inputFrequencyGrid, final int inputNumberOfBins,
             final double[] dates, final double[] errorBars) {
 
         this(inputFrequencyGrid, inputNumberOfBins, dates, errorBars, PeriodogramLauncher.DEFAULT_NUMBER_OF_THREADS);
@@ -43,7 +43,7 @@ public final class AnalyseOfVariancePeriodogramLauncher extends PeriodogramLaunc
      * @param dates                : the observation dates.
      * @param inputNumberOfThreads : the number of threads.
      */
-    public AnalyseOfVariancePeriodogramLauncher(final FrequencyGrid inputFrequencyGrid, final int inputNumberOfBins,
+    public AnalysisOfVariancePeriodogramLauncher(final FrequencyGrid inputFrequencyGrid, final int inputNumberOfBins,
             final double[] dates, final double[] errorBars, final int inputNumberOfThreads) {
 
         super(inputFrequencyGrid, dates, errorBars, inputNumberOfThreads, false);
@@ -52,7 +52,7 @@ public final class AnalyseOfVariancePeriodogramLauncher extends PeriodogramLaunc
 
         if (numberOfThreads == 1) {
             /* No threads : build the object once */
-            thePeriodogramComputer[0] = new AnalyseOfVarianceWeightedPeriodogramComputer(numberOfBins, dates, weights,
+            thePeriodogramComputer[0] = new AnalysisOfVarianceWeightedPeriodogramComputer(numberOfBins, dates, weights,
                     lowestFrequency, stepFrequency, 0, numberOfTrialFrequenciesPerThread);
         }
     }
@@ -64,7 +64,7 @@ public final class AnalyseOfVariancePeriodogramLauncher extends PeriodogramLaunc
      * @param dates                : the observation dates.
      * @param inputNumberOfThreads : the number of threads.
      */
-    public AnalyseOfVariancePeriodogramLauncher(final FrequencyGrid inputFrequencyGrid, final int inputNumberOfBins,
+    public AnalysisOfVariancePeriodogramLauncher(final FrequencyGrid inputFrequencyGrid, final int inputNumberOfBins,
             final double[] dates, final int inputNumberOfThreads) {
 
         super(inputFrequencyGrid, dates, inputNumberOfThreads);
@@ -73,7 +73,7 @@ public final class AnalyseOfVariancePeriodogramLauncher extends PeriodogramLaunc
 
         if (numberOfThreads == 1) {
             /* No threads : build the object once */
-            thePeriodogramComputer[0] = new AnalyseOfVarianceUnitWeightPeriodogramComputer(numberOfBins, dates,
+            thePeriodogramComputer[0] = new AnalysisOfVarianceUnitWeightPeriodogramComputer(numberOfBins, dates,
                     lowestFrequency, stepFrequency, 0, numberOfTrialFrequenciesPerThread);
         }
     }
@@ -88,7 +88,7 @@ public final class AnalyseOfVariancePeriodogramLauncher extends PeriodogramLaunc
 
             for (int iThread = 0; iThread < numberOfThreadsOneFrequencyMore; iThread++) {
 
-                thePeriodogramComputer[iThread] = new AnalyseOfVarianceUnitWeightPeriodogramComputer(numberOfBins,
+                thePeriodogramComputer[iThread] = new AnalysisOfVarianceUnitWeightPeriodogramComputer(numberOfBins,
                         observationDates, lowestFrequency, stepFrequency, indexStartFrequency,
                         numberOfTrialFrequenciesPerThreadPlusOne);
 
@@ -97,7 +97,7 @@ public final class AnalyseOfVariancePeriodogramLauncher extends PeriodogramLaunc
 
             for (int iThread = numberOfThreadsOneFrequencyMore; iThread < numberOfThreads; iThread++) {
 
-                thePeriodogramComputer[iThread] = new AnalyseOfVarianceUnitWeightPeriodogramComputer(numberOfBins,
+                thePeriodogramComputer[iThread] = new AnalysisOfVarianceUnitWeightPeriodogramComputer(numberOfBins,
                         observationDates, lowestFrequency, stepFrequency, indexStartFrequency,
                         numberOfTrialFrequenciesPerThread);
 
@@ -110,7 +110,7 @@ public final class AnalyseOfVariancePeriodogramLauncher extends PeriodogramLaunc
 
             for (int iThread = 0; iThread < numberOfThreadsOneFrequencyMore; iThread++) {
 
-                thePeriodogramComputer[iThread] = new AnalyseOfVarianceWeightedPeriodogramComputer(numberOfBins,
+                thePeriodogramComputer[iThread] = new AnalysisOfVarianceWeightedPeriodogramComputer(numberOfBins,
                         observationDates, weights, lowestFrequency, stepFrequency, indexStartFrequency,
                         numberOfTrialFrequenciesPerThreadPlusOne);
 
@@ -118,7 +118,7 @@ public final class AnalyseOfVariancePeriodogramLauncher extends PeriodogramLaunc
             }
 
             for (int iThread = numberOfThreadsOneFrequencyMore; iThread < numberOfThreads; iThread++) {
-                thePeriodogramComputer[iThread] = new AnalyseOfVarianceWeightedPeriodogramComputer(numberOfBins,
+                thePeriodogramComputer[iThread] = new AnalysisOfVarianceWeightedPeriodogramComputer(numberOfBins,
                         observationDates, weights, lowestFrequency, stepFrequency, indexStartFrequency,
                         numberOfTrialFrequenciesPerThread);
 
