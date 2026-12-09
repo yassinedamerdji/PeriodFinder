@@ -1,8 +1,5 @@
 package periodfinder.module.kepler;
 
-//import org.apache.logging.log4j.LogManager;
-//import org.apache.logging.log4j.Logger;
-
 import periodfinder.module.containers.TrigonometricNumber;
 import periodfinder.module.tools.UsefulFunctions;
 
@@ -13,27 +10,19 @@ import periodfinder.module.tools.UsefulFunctions;
  */
 public class PrecomputedTrueAnomalies {
 
-    // We replace the logger by System.out.println
-    // private static final Logger LOGGER =
-    // LogManager.getLogger(PrecomputedTrueAnomalies.class);
-
-    /** The grid of phase : for interpolation */
-    /** Length of the grid */
+    /** The length of the grid of phases */
     private static final int PHASE_GRID_LENGTH = 1 << 13;
 
-    /** The grid of phase : for interpolation */
-    /** Length of the grid */
+    /** PHASE_GRID_LENGTH - 1 */
     private static final int PHASE_GRID_LENGTH_MINUS_ONE = PHASE_GRID_LENGTH - 1;
 
-    /** The grid of eccentricity : for interpolation */
-    /** Length of the grid */
+    /** The length of the grid of eccentricities */
     private static final int ECCENTRICITY_GRID_LENGTH = 1000;
 
-    /** The highest possible value of the eccentricity */
+    /** ECCENTRICITY_GRID_LENGTH - 1 */
     private static final int ECCENTRICITY_GRID_LENGTH_MINUS_ONE = ECCENTRICITY_GRID_LENGTH - 1;
 
-    /** The matrixes of cos(TrueAnomalies) and sin(TrueAnomalies) */
-    /** cos(TrueAnomalies) track table */
+    /** The matrixes of cos(TrueAnomalies) */
     private final double[][] cosinTrueAnomaliesPlusEccentricity;
 
     /** sin(TrueAnomalies) track table */
@@ -55,8 +44,8 @@ public class PrecomputedTrueAnomalies {
     }
 
     /**
-     * Compute cos(TrueAnomaly) and sinus(TrueAnomaly) either by interpolation (if
-     * doInterpolate = true) or directly
+     * Compute cos(TrueAnomaly) and sinus(TrueAnomaly) by interpolation to the
+     * nearest neighbor.
      *
      * @param observationDate        : The observation date.
      * @param thePeriod              : The period.
@@ -94,7 +83,7 @@ public class PrecomputedTrueAnomalies {
      * @param meanAnomaly  : the mean anomaly.
      * @param eccentricity : the eccentricity.
      *
-     * @return the eccentric anomaly.
+     * @return eccentricAnomaly : the eccentric anomaly.
      */
     private final double mean2EccentricAnomaly(final double meanAnomaly, final double eccentricity) {
 

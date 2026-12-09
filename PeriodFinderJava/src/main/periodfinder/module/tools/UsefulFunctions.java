@@ -37,57 +37,6 @@ public final class UsefulFunctions {
         return floatingPart;
     }
 
-//    /**
-//     * Find the greatest common divisor of 2 real positive numbers L,S (L > S) using
-//     * Euclide's scheme.
-//     *
-//     * @param x : 1st real number.
-//     * @param y : 2nd real number.
-//     *
-//     * @return the greatest common divisor of x and y.
-//     **/
-//    public static double computeGCD(final double x, final double y) {
-//
-//        if (!Double.isFinite(x) || !Double.isFinite(y) || (x <= 0.) || (y <= 0.)) {
-//            /* We return NaN instead of 0 to stop the iterations */
-//            return Double.NaN;
-//        }
-//
-//        double largest = x;
-//        double smallest = y;
-//
-//        if (y > x) {
-//
-//            largest = y;
-//            smallest = x;
-//        }
-//
-//        while (smallest > EPSILON) {
-//
-//            /*
-//             * The cast to long is justified because we stop at epsilon = 2.22e-16, 1 /
-//             * (2^63 - 1) = 1e-17
-//             */
-//            final long theQuotient = (long) (largest / smallest);
-//            final double theRest = largest - theQuotient * smallest;
-//
-//            if (theRest > EPSILON) {
-//
-//                largest = smallest;
-//                smallest = theRest;
-//
-//            } else {
-//
-//                return smallest;
-//            }
-//        }
-//
-//        /*
-//         * We reached epsilon without having converged, we are not able to determine GCD
-//         */
-//        return Double.NaN;
-//    }
-
     /**
      * Find the greatest common divisor of 2 real positive numbers L,S (L > S) using
      * Euclide's scheme :
