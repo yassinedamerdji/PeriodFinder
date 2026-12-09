@@ -1,0 +1,207 @@
+package periodfinder.module.algos;
+
+import java.util.Arrays;
+
+import periodfinder.module.tools.UsefulFunctions;
+
+/**
+ * This class implements the least square periodogram following: Lafler & Kinman
+ * 1965ApJS...11..216L.
+ *
+ * @author Y. Damerdji
+ */
+abstract class AnalyseOfVariancePeriodogramComputer extends PeriodogramComputer {
+
+    private final int numberOfBins;
+
+    private final int numberOfBinsMinusOne;
+
+    private final int nMinusNumberOfBins;
+
+    private final double[] sumOfWeightsPerBin;
+
+    private final double[] meanOfObservationsInBin;
+
+    private final double[] sumOfSquareObservationsInBin;
+
+    private double currentFrequency;
+
+    /**
+     * The class constructor.
+     *
+     * @param inputObservationDates         : the observation dates.
+     * @param startFrequency                : the start frequency in the grid of
+     *                                      trial frequencies.
+     * @param stepFrequency                 : the step frequency in the grid of
+     *                                      trial frequencies.
+     * @param indexStartFrequency           : the index of start frequency for the
+     *                                      current thread in the grid of trial
+     *                                      frequencies.
+     * @param inputNumberOfTrialFrequencies : the number of trial frequencies for
+     *                                      the current thread.
+     */
+    protected AnalyseOfVariancePeriodogramComputer(final int inputNumberOfBins, final double[] inputObservationDates,
+            final double inputLowestFrequency, final double inputStepFrequency, final int inputNumberOfShiftFrequencies,
+            final int inputNumberOfTrialFrequencies) {
+
+        /* Weights are not needed in this algorithm */
+        super(inputObservationDates, inputLowestFrequency, inputStepFrequency, inputNumberOfShiftFrequencies,
+                inputNumberOfTrialFrequencies);
+
+        numberOfBins = inputNumberOfBins;
+        numberOfBinsMinusOne = numberOfBins - 1;
+        nMinusNumberOfBins = numberOfObservations - numberOfBins;
+        meanOfObservationsInBin = new double[numberOfBins];
+        sumOfSquareObservationsInBin = new double[numberOfBins];
+        sumOfWeightsPerBin = new double[numberOfBins];
+    }
+
+    /**
+     * Compute the periodogram value.
+     *
+     * @return the periodogram value.
+     */
+    protected double computePeriodogramValueUnitWeight(final double[] meanSubtractedObservations) {
+
+        /* Reset to zero */
+        Arrays.fill(sumOfWeightsPerBin, 0.);
+        Arrays.fill(meanOfObservationsInBin, 0.);
+        Arrays.fill(sumOfSquareObservationsInBin, 0.);
+
+        for (int iMes = 0; iMes < numberOfObservations; iMes++) {
+
+            final double phase = UsefulFunctions.computeFloatingPart(observationDates[iMes] * currentFrequency);
+            int iBin = (int) (phase * numberOfBins);
+
+            if (iBin == numberOfBins) {
+                iBin = numberOfBinsMinusOne;
+            }
+
+            sumOfWeightsPerBin[iBin] += 1;
+            meanOfObservationsInBin[iBin] += meanSubtractedObservations[iMes];
+            sumOfSquareObservationsInBin[iBin] += meanSubtractedObservations[iMes] * meanSubtractedObservations[iMes];
+        }
+
+        double squareS1 = 0.;
+        double squareS2 = 0.;
+
+        for (int iBin = 0; iBin < numberOfBins; iBin++) {
+
+            if (sumOfWeightsPerBin[iBin] > 0.) {
+                meanOfObservationsInBin[iBin] /= sumOfWeightsPerBin[iBin];
+                sumOfSquareObservationsInBin[iBin] -= sumOfWeightsPerBin[iBin] * meanOfObservationsInBin[iBin]
+                        * meanOfObservationsInBin[iBin];
+
+                // meanSubtractedObservations : mean = 0
+                final double deltaMean = meanOfObservationsInBin[iBin];
+                squareS1 += sumOfWeightsPerBin[iBin] * deltaMean * deltaMean;
+
+                squareS2 += sumOfSquareObservationsInBin[iBin];
+            }
+        }
+
+        squareS1 /= numberOfBinsMinusOne;
+        squareS2 /= nMinusNumberOfBins;
+
+        return squareS1 / squareS2;
+    }
+
+    /**
+     * Compute the periodogram value.
+     *
+     * @return the periodogram value.
+     */
+    protected double computePeriodogramValueWeighted(final double[] weights,
+            final double[] meanSubtractedObservations) {
+
+        /* Reset to zero */
+        Arrays.fill(sumOfWeightsPerBin, 0.);
+        Arrays.fill(meanOfObservationsInBin, 0.);
+        Arrays.fill(sumOfSquareObservationsInBin, 0.);
+
+        for (int iMes = 0; iMes < numberOfObservations; iMes++) {
+
+            final double phase = UsefulFunctions.computeFloatingPart(observationDates[iMes] * currentFrequency);
+            int iBin = (int) (phase * numberOfBins);
+
+            if (iBin == numberOfBins) {
+                iBin = numberOfBinsMinusOne;
+            }
+
+            sumOfWeightsPerBin[iBin] += weights[iMes];
+            meanOfObservationsInBin[iBin] += weights[iMes] * meanSubtractedObservations[iMes];
+            sumOfSquareObservationsInBin[iBin] += weights[iMes] * meanSubtractedObservations[iMes]
+                    * meanSubtractedObservations[iMes];
+        }
+
+        double squareS1 = 0.;
+        double squareS2 = 0.;
+
+        for (int iBin = 0; iBin < numberOfBins; iBin++) {
+
+            if (sumOfWeightsPerBin[iBin] > 0.) {
+                meanOfObservationsInBin[iBin] /= sumOfWeightsPerBin[iBin];
+                sumOfSquareObservationsInBin[iBin] -= sumOfWeightsPerBin[iBin] * meanOfObservationsInBin[iBin]
+                        * meanOfObservationsInBin[iBin];
+
+                // meanSubtractedObservations : mean = 0
+                final double deltaMean = meanOfObservationsInBin[iBin];
+                squareS1 += sumOfWeightsPerBin[iBin] * deltaMean * deltaMean;
+
+                squareS2 += sumOfSquareObservationsInBin[iBin];
+            }
+        }
+
+        squareS1 /= numberOfBinsMinusOne;
+        squareS2 /= nMinusNumberOfBins;
+
+        return squareS1 / squareS2;
+    }
+
+    /**
+     * Loop over frequencies to compute the ECDF.
+     */
+    @Override
+    protected void loopFrequenciesECDF() {
+
+        Arrays.fill(theECDF, 0.);
+
+        /* Loop over frequencies */
+        for (int indexOfFrequency = 0; indexOfFrequency < numberOfTrialFrequencies; indexOfFrequency++) {
+
+            currentFrequency = lowestFrequency + (indexOfFrequency + numberOfShiftFrequencies) * stepFrequency;
+            makeMonteCarlo();
+        }
+    }
+
+    /**
+     * Loop over frequencies to compute the periodogram.
+     */
+    @Override
+    protected void loopFrequenciesPeridogram() {
+
+        /* Loop over frequencies */
+        for (int indexOfFrequency = 0; indexOfFrequency < numberOfTrialFrequencies; indexOfFrequency++) {
+
+            currentFrequency = lowestFrequency + (indexOfFrequency + numberOfShiftFrequencies) * stepFrequency;
+            periodogram[indexOfFrequency] = computePeriodogramValue(theObservations, Double.NaN);
+        }
+    }
+
+    /**
+     * Make the Monte-Carlo for a giver frequency.
+     */
+    @Override
+    protected void makeMonteCarlo() {
+
+        /* Loop over Monte-Carlo realizations */
+        for (int iMC = 0; iMC < numberOfMonteCarloRealizations; iMC++) {
+
+            final double theDistance = computePeriodogramValue(gaussianRandomNumbers[iMC], Double.NaN);
+
+            if (theECDF[iMC] < theDistance) {
+                theECDF[iMC] = theDistance;
+            }
+        }
+    }
+}

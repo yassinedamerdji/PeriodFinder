@@ -1,0 +1,24 @@
+<!--
+ log4j2 configuration file added for GT-3714.  Configured to keep same log output as with logging.properties before. 
+-->
+<Configuration strict="true">
+	<Properties>
+		<Property name="filename">myLog.txt</Property>
+	</Properties>
+	<Appenders>
+		<Appender type="Console" name="STDOUT">
+			<Layout type="PatternLayout" pattern="%d %-5p [%t] %37c - %m%n"/>
+		</Appender>
+		<Appender type="File" name="File" fileName="${filename}">
+			<Layout type="PatternLayout">
+				<Pattern>%d %-5p [%t] %37c %3x - %m%n</Pattern>
+			</Layout>
+		</Appender>
+	</Appenders>
+	<Loggers>
+		<Root level="info">
+			<AppenderRef ref="STDOUT"/>
+			<AppenderRef ref="File"/>
+		</Root>
+	</Loggers>
+</Configuration>

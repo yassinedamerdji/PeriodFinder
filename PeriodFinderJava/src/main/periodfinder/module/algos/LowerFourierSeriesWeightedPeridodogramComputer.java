@@ -1,0 +1,95 @@
+package periodfinder.module.algos;
+
+/**
+ * This class implements the least square periodogram following : Heck, A.;
+ * Manfroid, J.; Mersch, G., 1985, A&AS, 59, 63. Reinvented by Zechmeister and
+ * Kurster 2009.
+ *
+ * @author Y. Damerdji
+ */
+final class LowerFourierSeriesWeightedPeridodogramComputer extends LowerFourierSeriesPeridodogramComputer {
+
+    private final double[] normalizedWeights;
+
+    /**
+     * The class constructor.
+     *
+     * @param inputObservationDates         : The observation dates.
+     * @param inputNormalizedWeights        : The observation normalized weights.
+     * @param inputStartFrequency           : The start frequency in the grid of
+     *                                      trial frequencies.
+     * @param inputStepFrequency            : The step frequency in the grid of
+     *                                      trial frequencies.
+     * @param inputIndexStartFrequency      : The index of start frequency for the
+     *                                      current thread in the grid of trial
+     *                                      frequencies.
+     * @param inputNumberOfTrialFrequencies : The number of trial frequencies for
+     *                                      this thread.
+     * @param inputResetCosinSineEvery      : We use optimization formula to compute
+     *                                      cos(phase) and sin(phase). This number
+     *                                      indicates the number of loops with
+     *                                      optimized sinus and cosinus.
+     */
+    LowerFourierSeriesWeightedPeridodogramComputer(final int inputFourierSeriesLength,
+            final double[] inputObservationDates, final double[] inputNormalizedWeights,
+            final double inputLowestFrequency, final double inputStepFrequency, final int inputNumberOfShiftFrequencies,
+            final int inputNumberOfTrialFrequencies, final int inputResetCosinSineEvery) {
+
+        super(inputFourierSeriesLength, inputObservationDates, inputLowestFrequency, inputStepFrequency,
+                inputNumberOfShiftFrequencies, inputNumberOfTrialFrequencies, inputResetCosinSineEvery);
+
+        normalizedWeights = inputNormalizedWeights;
+    }
+
+    @Override
+    protected void computeSecondSide(final double[] meanSubtractedObservations, final int iRow) {
+
+        computeSecondSideWeighted(normalizedWeights, meanSubtractedObservations, iRow);
+    }
+
+    /**
+     * Compute the cos(phases), sin(phases)
+     *
+     * @param frequency : the input frequency
+     */
+    @Override
+    protected final void computeTrigonometricNumbers(final double frequency) {
+
+        computeTrigonometricNumbersWeighted(frequency, normalizedWeights);
+    }
+
+    /**
+     * Fill the Curvature matrix.
+     *
+     * @param iHarStart : the index of first the harmonic to consider.
+     * @param iHarEnd   : the index of last the harmonic to consider.
+     */
+    @Override
+    protected final boolean fillAndDecomposeCurvatureMatrix(final int iHarStart, final int iHarEnd) {
+
+        return fillAndDecomposeCurvatureMatrixWeighted(iHarStart, iHarEnd, normalizedWeights);
+    }
+
+    /**
+     * Fill the Jacobian matrix.
+     *
+     * @param iHarStart : the index of first the harmonic to consider.
+     * @param iHarEnd   : the index of last the harmonic to consider.
+     */
+    @Override
+    protected final void fillJacobianMatrix(final int iHarStart, final int iHarEnd) {
+
+        fillJacobianMatrixWeighted(iHarStart, iHarEnd, normalizedWeights);
+    }
+
+    /**
+     * Increase the sinus(phases) and cosin(phases) arrays To avoid computing cos
+     * and sin trigonometric function we use the properties : cos(a + b) = cos(a)
+     * cos(b) - sin(a) sin(b) sin(a + b) = sin(a) cos(b) + cos(a) sin(b)
+     */
+    @Override
+    protected final void updateTrigonometricNumbers() {
+
+        updateTrigonometricNumbersWeighted(normalizedWeights);
+    }
+}

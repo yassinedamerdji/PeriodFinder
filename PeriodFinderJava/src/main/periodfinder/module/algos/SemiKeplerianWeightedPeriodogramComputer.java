@@ -1,0 +1,117 @@
+package periodfinder.module.algos;
+
+import periodfinder.module.containers.TrigonometricNumber;
+import periodfinder.module.kepler.PrecomputedTrueAnomalies;
+import periodfinder.module.tools.UsefulFunctions;
+
+/**
+ * This class implements the semi Keplerian peridogram.
+ *
+ * @author Y. Damerdji
+ */
+final class SemiKeplerianWeightedPeriodogramComputer extends FixedFourierSeriesWeightedPeridodogramComputer {
+
+    /** The precomputed track table of cosine and sine of true anomalies. */
+    private final PrecomputedTrueAnomalies theKeplerTables;
+
+    /** The cosinus and sinus delta phases */
+    private final TrigonometricNumber cosinSinusTrueAnomaly;
+
+    private final double localDoF;
+
+    /**
+     * The class constructor.
+     *
+     * @param inputObservationDates         : The observation dates.
+     * @param inputNormalizedWeights:       The observation normalized weights.
+     * @param inputKeplerTables             : The track table of cosine and sine of
+     *                                      true anomalies.
+     * @param inputStartFrequency           : The start frequency in the grid of
+     *                                      trial frequencies.
+     * @param inputStepFrequency            : The step frequency in the grid of
+     *                                      trial frequencies.
+     * @param inputIndexStartFrequency      : The index of start frequency for the
+     *                                      current thread in the grid of trial
+     *                                      frequencies.
+     * @param inputNumberOfTrialFrequencies : The number of trial frequencies for
+     *                                      this thread.
+     * @param inputResetCosinSineEvery      : We use optimization formula to compute
+     *                                      cos(phase) and sin(phase). This number
+     *                                      indicates the number of loops with
+     *                                      optimized sinus and cosinus.
+     */
+    protected SemiKeplerianWeightedPeriodogramComputer(final double[] inputObservationDates,
+            final double[] inputNormalizedWeights, final PrecomputedTrueAnomalies inputKeplerTables,
+            final double inputLowestFrequency, final double inputStepFrequency, final int inputNumberOfShiftFrequencies,
+            final int inputNumberOfTrialFrequencies, final int inputResetCosinSineEvery) {
+
+        super(2, inputObservationDates, inputNormalizedWeights, inputLowestFrequency, inputStepFrequency,
+                inputNumberOfShiftFrequencies, inputNumberOfTrialFrequencies, inputResetCosinSineEvery);
+        theKeplerTables = inputKeplerTables;
+        cosinSinusTrueAnomaly = new TrigonometricNumber();
+        localDoF = (numberOfObservations - 5) / 4.;
+    }
+
+    /**
+     * Compute the periodogram value.
+     *
+     * @return fisher : the periodogram value.
+     */
+    @Override
+    protected double computePeriodogramValue(final double[] meanSubtractedObservations, final double theVariance) {
+
+        super.computePeriodogramValue(meanSubtractedObservations, theVariance);
+
+        final double amplitude0 = getAmplitude(0);
+        final double amplitude1 = getAmplitude(1);
+
+        final double approachedEccentricity = amplitude1 / amplitude0;
+        /* We do not process eccentricities out of range */
+        if (approachedEccentricity >= 1.) {
+            return BAD_PERIDOGRAM_VALUE;
+        }
+
+        final double phase0 = getPhase(0);
+        final double phase1 = getPhase(1);
+
+        final double approachedTimeOfPeriastron = (phase0 - phase1) / UsefulFunctions.TWO_PI / currentFrequency;
+
+        double meanCos = 0.;
+        double meanSin = 0.;
+        double varianceCos = 0.;
+        double varianceSin = 0.;
+        double covarianceCosSin = 0.;
+        double covarianceCosY = 0.;
+        double covarianceSinY = 0.;
+
+        for (int iMes = 0; iMes < numberOfObservations; iMes++) {
+
+            theKeplerTables.computeCosinAndSinusTrueAnomaly(observationDates[iMes], currentFrequency,
+                    approachedTimeOfPeriastron, approachedEccentricity, cosinSinusTrueAnomaly);
+
+            final double weightedCos = normalizedWeights[iMes] * cosinSinusTrueAnomaly.getCosin();
+            final double weightedSin = normalizedWeights[iMes] * cosinSinusTrueAnomaly.getSinus();
+            meanCos += weightedCos;
+            meanSin += weightedSin;
+            varianceCos += weightedCos * cosinSinusTrueAnomaly.getCosin();
+            varianceSin += weightedSin * cosinSinusTrueAnomaly.getSinus();
+            covarianceCosSin += weightedCos * cosinSinusTrueAnomaly.getSinus();
+            covarianceCosY += weightedCos * meanSubtractedObservations[iMes];
+            covarianceSinY += weightedSin * meanSubtractedObservations[iMes];
+        }
+
+        varianceCos -= meanCos * meanCos;
+        varianceSin -= meanSin * meanSin;
+        covarianceCosSin -= meanCos * meanSin;
+        // meanSubtractedObservations : mean = 0
+        // covarianceCosY -= meanCos * meanAndVariance.getMean();
+        // covarianceSinY -= meanSin * meanAndVariance.getMean();
+        final double determinant = varianceCos * varianceSin - covarianceCosSin * covarianceCosSin;
+        final double amplitudeCos = (varianceSin * covarianceCosY - covarianceCosSin * varianceCos) / determinant;
+        final double amplitudeSin = (varianceCos * covarianceSinY - covarianceCosSin * varianceSin) / determinant;
+
+        final double spectrumValue = amplitudeCos * covarianceCosY + amplitudeSin * covarianceSinY;
+
+        return spectrumValue * localDoF / (theVariance - spectrumValue);
+    }
+}

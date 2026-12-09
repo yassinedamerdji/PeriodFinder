@@ -1,0 +1,151 @@
+package periodfinder.module.algos;
+
+import periodfinder.module.containers.FrequencyGrid;
+
+/**
+ * This is the entry point to select and launch the periodogram of ECDF
+ * computation.
+ *
+ * @author Y. Damerdji
+ */
+public final class AnalyseOfVariancePeriodogramLauncher extends PeriodogramLauncher {
+
+    private final int numberOfBins;
+
+    /**
+     * The class constructor
+     *
+     * @param inputFrequencyGrid : The input grid of trial frequencies. *
+     * @param dates              : the observation dates.
+     */
+    public AnalyseOfVariancePeriodogramLauncher(final FrequencyGrid inputFrequencyGrid, final int inputNumberOfBins,
+            final double[] dates) {
+
+        this(inputFrequencyGrid, inputNumberOfBins, dates, PeriodogramLauncher.DEFAULT_NUMBER_OF_THREADS);
+    }
+
+    /**
+     * The class constructor
+     *
+     * @param inputFrequencyGrid : The input grid of trial frequencies. *
+     * @param dates              : the observation dates.
+     */
+    public AnalyseOfVariancePeriodogramLauncher(final FrequencyGrid inputFrequencyGrid, final int inputNumberOfBins,
+            final double[] dates, final double[] errorBars) {
+
+        this(inputFrequencyGrid, inputNumberOfBins, dates, errorBars, PeriodogramLauncher.DEFAULT_NUMBER_OF_THREADS);
+    }
+
+    /**
+     * The class constructor
+     *
+     * @param inputFrequencyGrid   : The input grid of trial frequencies.
+     * @param dates                : the observation dates.
+     * @param inputNumberOfThreads : the number of threads.
+     */
+    public AnalyseOfVariancePeriodogramLauncher(final FrequencyGrid inputFrequencyGrid, final int inputNumberOfBins,
+            final double[] dates, final double[] errorBars, final int inputNumberOfThreads) {
+
+        super(inputFrequencyGrid, dates, errorBars, inputNumberOfThreads, false);
+
+        numberOfBins = inputNumberOfBins;
+
+        if (numberOfThreads == 1) {
+            /* No threads : build the object once */
+            thePeriodogramComputer[0] = new AnalyseOfVarianceWeightedPeriodogramComputer(numberOfBins, dates, weights,
+                    lowestFrequency, stepFrequency, 0, numberOfTrialFrequenciesPerThread);
+        }
+    }
+
+    /**
+     * The class constructor
+     *
+     * @param inputFrequencyGrid   : The input grid of trial frequencies.
+     * @param dates                : the observation dates.
+     * @param inputNumberOfThreads : the number of threads.
+     */
+    public AnalyseOfVariancePeriodogramLauncher(final FrequencyGrid inputFrequencyGrid, final int inputNumberOfBins,
+            final double[] dates, final int inputNumberOfThreads) {
+
+        super(inputFrequencyGrid, dates, inputNumberOfThreads);
+
+        numberOfBins = inputNumberOfBins;
+
+        if (numberOfThreads == 1) {
+            /* No threads : build the object once */
+            thePeriodogramComputer[0] = new AnalyseOfVarianceUnitWeightPeriodogramComputer(numberOfBins, dates,
+                    lowestFrequency, stepFrequency, 0, numberOfTrialFrequenciesPerThread);
+        }
+    }
+
+    /** Allocate the threads */
+    @Override
+    protected void allocateThreads() {
+
+        if (isUnitWeight) {
+
+            int indexStartFrequency = 0;
+
+            for (int iThread = 0; iThread < numberOfThreadsOneFrequencyMore; iThread++) {
+
+                thePeriodogramComputer[iThread] = new AnalyseOfVarianceUnitWeightPeriodogramComputer(numberOfBins,
+                        observationDates, lowestFrequency, stepFrequency, indexStartFrequency,
+                        numberOfTrialFrequenciesPerThreadPlusOne);
+
+                indexStartFrequency += numberOfTrialFrequenciesPerThreadPlusOne;
+            }
+
+            for (int iThread = numberOfThreadsOneFrequencyMore; iThread < numberOfThreads; iThread++) {
+
+                thePeriodogramComputer[iThread] = new AnalyseOfVarianceUnitWeightPeriodogramComputer(numberOfBins,
+                        observationDates, lowestFrequency, stepFrequency, indexStartFrequency,
+                        numberOfTrialFrequenciesPerThread);
+
+                indexStartFrequency += numberOfTrialFrequenciesPerThread;
+            }
+
+        } else {
+
+            int indexStartFrequency = 0;
+
+            for (int iThread = 0; iThread < numberOfThreadsOneFrequencyMore; iThread++) {
+
+                thePeriodogramComputer[iThread] = new AnalyseOfVarianceWeightedPeriodogramComputer(numberOfBins,
+                        observationDates, weights, lowestFrequency, stepFrequency, indexStartFrequency,
+                        numberOfTrialFrequenciesPerThreadPlusOne);
+
+                indexStartFrequency += numberOfTrialFrequenciesPerThreadPlusOne;
+            }
+
+            for (int iThread = numberOfThreadsOneFrequencyMore; iThread < numberOfThreads; iThread++) {
+                thePeriodogramComputer[iThread] = new AnalyseOfVarianceWeightedPeriodogramComputer(numberOfBins,
+                        observationDates, weights, lowestFrequency, stepFrequency, indexStartFrequency,
+                        numberOfTrialFrequenciesPerThread);
+
+                indexStartFrequency += numberOfTrialFrequenciesPerThread;
+            }
+        }
+    }
+
+    /**
+     * Combine the ECDFs from threads.
+     *
+     * @param numberOfMonteCarloRealisations : the number of Monte-Carlo
+     *                                       realizations.
+     *
+     * @return mergedECDF : The merged ECDF.
+     *
+     * @throws InterruptedException : Interruption of a thread.
+     */
+    @Override
+    protected double[] combineECDFs(final int numberOfMonteCarloRealisations) throws InterruptedException {
+        return combineECDFsMaximum(numberOfMonteCarloRealisations);
+    }
+
+    @Override
+    protected double fillStatistics(final double[] observations) {
+
+        // No statistics are needed
+        return Double.NaN;
+    }
+}
