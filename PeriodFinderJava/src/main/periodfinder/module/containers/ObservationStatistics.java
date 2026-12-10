@@ -213,6 +213,12 @@ public class ObservationStatistics {
         subtractMeanInLine(observations, mean);
     }
 
+    /**
+     * Subtract the mean inline
+     *
+     * @param observations : the observations.
+     * @param theMean      : The mean of the observations.
+     */
     private static void subtractMeanInLine(final double[] observations, final double theMean) {
 
         for (int index = 0; index < observations.length; index++) {
@@ -243,10 +249,7 @@ public class ObservationStatistics {
     }
 
     /**
-     * The class constructor.
-     *
-     * @param normalizedWeights : The observation normalized weights.
-     * @param observations      : the observations.
+     * The private class constructor.
      */
     private ObservationStatistics() {
     }

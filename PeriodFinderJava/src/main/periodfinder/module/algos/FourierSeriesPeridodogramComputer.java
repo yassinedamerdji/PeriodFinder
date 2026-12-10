@@ -150,12 +150,15 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
      */
     private final int resetCosinSineEvery;
 
-    /** The current frequency. */
-    protected double currentFrequency;
-
     private final int numberOfFullCycles;
 
     private final int numberOfRemainingCycles;
+
+    /** The variance of observations */
+    protected double varianceOfObservations;
+
+    /** The variance of gaussian noises */
+    protected double[] varianceOfNoises;
 
     /**
      * The class constructor.
@@ -202,6 +205,40 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
 
         computeTrigonometricSteps();
     }
+
+    /**
+     * Compute the periodogram value of the noise realizations.
+     *
+     * @param indexOfRealization : The index of gaussian noise realization.
+     *
+     * @return the periodogram value of the noise realizations.
+     */
+    @Override
+    protected double computeNoisePeriodogramValue(final int indexOfRealization) {
+        return computePeriodogramValue(gaussianRandomNumbers[indexOfRealization], varianceOfNoises[indexOfRealization]);
+    }
+
+    /**
+     * Compute the periodogram value of the observations.
+     *
+     * @return the periodogram value of the observations.
+     */
+    @Override
+    protected double computeObservationPeriodogramValue() {
+
+        return computePeriodogramValue(theObservations, varianceOfObservations);
+    }
+
+    /**
+     * Compute the peridogram value
+     *
+     * @param meanSubtractedObservations : The mean subtracted observations
+     * @param theVariance                : The variance
+     *
+     * @return The peridogram value
+     */
+    protected abstract double computePeriodogramValue(final double[] meanSubtractedObservations,
+            final double theVariance);
 
     protected abstract void computeSecondSide(final double[] meanSubtractedObservations, final int iRow);
 
@@ -572,7 +609,7 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
 
                 if (effectiveFourierSeriesLength > 0) {
                     /* Compute the peridogram */
-                    periodogram[indexOfFrequency] = computePeriodogramValue(theObservations, theObservationsStatistics);
+                    periodogram[indexOfFrequency] = computeObservationPeriodogramValue();
                 }
 
                 /* Update trigonometric numbers */
@@ -596,7 +633,7 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
 
             if (effectiveFourierSeriesLength > 0) {
                 /* Compute the peridogram */
-                periodogram[indexOfFrequency] = computePeriodogramValue(theObservations, theObservationsStatistics);
+                periodogram[indexOfFrequency] = computeObservationPeriodogramValue();
             }
 
             /* Update trigonometric numbers */
@@ -614,7 +651,7 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
         /* Loop over Monte-Carlo realizations */
         for (int iMC = 0; iMC < numberOfMonteCarloRealizations; iMC++) {
 
-            final double fisher = computePeriodogramValue(gaussianRandomNumbers[iMC], randomNumbersStatistics[iMC]);
+            final double fisher = computeNoisePeriodogramValue(iMC);
 
             if (theECDF[iMC] < fisher) {
                 theECDF[iMC] = fisher;

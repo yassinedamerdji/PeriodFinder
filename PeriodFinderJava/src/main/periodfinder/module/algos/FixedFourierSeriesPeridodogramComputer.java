@@ -41,7 +41,6 @@ abstract class FixedFourierSeriesPeridodogramComputer extends FourierSeriesPerid
      *
      * @return the periodogram array.
      */
-    @Override
     protected double computePeriodogramValue(final double[] meanSubtractedObservations, final double theVariance) {
 
         final int iRowEnd = 2 * effectiveFourierSeriesLength - 1;

@@ -1,5 +1,7 @@
 package periodfinder.module.algos;
 
+import periodfinder.module.containers.ObservationStatistics;
+
 /**
  * This class implements the least square periodogram following : Heck, A.;
  * Manfroid, J.; Mersch, G., 1985, A&AS, 59, 63. Reinvented by Zechmeister and
@@ -76,6 +78,28 @@ final class LowerFourierSeriesUnitWeightPeridodogramComputer extends LowerFourie
     protected final void fillJacobianMatrix(final int iHarStart, final int iHarEnd) {
 
         fillJacobianMatrixUnitWeight(iHarStart, iHarEnd);
+    }
+
+    /**
+     * Fill the statistics related to the observations
+     */
+    @Override
+    protected void fillObservationStatistics() {
+
+        varianceOfObservations = ObservationStatistics.computeVariance(theObservations);
+    }
+
+    /**
+     * Fill the statistics related to Ggaussian numbers
+     */
+    @Override
+    protected void fillRandomNumbersStatistics() {
+
+        varianceOfNoises = new double[numberOfMonteCarloRealizations];
+
+        for (int iMC = 0; iMC < numberOfMonteCarloRealizations; iMC++) {
+            varianceOfNoises[iMC] = ObservationStatistics.computeVariance(gaussianRandomNumbers[iMC]);
+        }
     }
 
     /**

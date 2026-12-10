@@ -10,7 +10,7 @@ import java.util.Arrays;
 abstract class PeriodogramComputer extends Thread {
 
     /** The bad peridogram value. */
-    protected static final double BAD_PERIDOGRAM_VALUE = 0.;
+    protected static final double BAD_PERIDOGRAM_VALUE = Double.NaN;
 
     /** The observation dates. */
     protected final double[] observationDates;
@@ -20,9 +20,6 @@ abstract class PeriodogramComputer extends Thread {
 
     /** The number of observations. */
     protected final int numberOfObservations;
-
-    /** The mean and the variance of observations . */
-    protected double theObservationsStatistics;
 
     /** The number of trial frequencies. */
     protected final int numberOfTrialFrequencies;
@@ -45,9 +42,6 @@ abstract class PeriodogramComputer extends Thread {
     /** The gaussian random numbers. */
     protected double[][] gaussianRandomNumbers;
 
-    /** The mean and variance of rows of the gaussian random numbers matrix. */
-    protected double[] randomNumbersStatistics;
-
     /** The output ECDF. */
     protected double[] theECDF;
 
@@ -56,6 +50,9 @@ abstract class PeriodogramComputer extends Thread {
 
     /** The step frequency in the grid of trial frequencies. */
     protected final double stepFrequency;
+
+    /** The current frequency. */
+    protected double currentFrequency;
 
     /**
      * Class constructor.
@@ -79,20 +76,26 @@ abstract class PeriodogramComputer extends Thread {
     }
 
     /**
-     * Compute the ECDF in a mono-thread process.
+     * Compute the ECDF common part of preparations.
      *
-     * @param inputGaussianRandomNumbers            : The gaussian random numbers.
-     * @param inputVarianceOfGaussianRandomNumbers: The mean and variance of rows of
-     *                                              the gaussian random numbers
-     *                                              matrix.
+     * @param inputGaussianRandomNumbers : The gaussian random numbers.
      */
-    protected void computeECDFMonoThread(final double[][] inputGaussianRandomNumbers,
-            final double[] inputObservationStatistics) {
+    private void computeECDF(final double[][] inputGaussianRandomNumbers) {
 
         gaussianRandomNumbers = inputGaussianRandomNumbers;
         numberOfMonteCarloRealizations = gaussianRandomNumbers.length;
-        randomNumbersStatistics = inputObservationStatistics;
+        fillRandomNumbersStatistics();
         theECDF = new double[numberOfMonteCarloRealizations];
+    }
+
+    /**
+     * Compute the ECDF in a mono-thread process.
+     *
+     * @param inputGaussianRandomNumbers : The gaussian random numbers.
+     */
+    protected void computeECDFMonoThread(final double[][] inputGaussianRandomNumbers) {
+
+        computeECDF(inputGaussianRandomNumbers);
         loopFrequenciesECDF();
         Arrays.sort(theECDF);
     }
@@ -100,35 +103,41 @@ abstract class PeriodogramComputer extends Thread {
     /**
      * Compute the ECDF in a multi-thread process.
      *
-     * @param inputGaussianRandomNumbers            : The gaussian random numbers.
-     * @param inputVarianceOfGaussianRandomNumbers: The mean and variance of rows of
-     *                                              the gaussian random numbers
-     *                                              matrix.
+     * @param inputGaussianRandomNumbers : The gaussian random numbers.
      */
-    protected void computeECDFMultiThreads(final double[][] inputGaussianRandomNumbers,
-            final double[] inputObservationStatistics) {
+    protected void computeECDFMultiThreads(final double[][] inputGaussianRandomNumbers) {
 
-        gaussianRandomNumbers = inputGaussianRandomNumbers;
-        numberOfMonteCarloRealizations = gaussianRandomNumbers.length;
-        randomNumbersStatistics = inputObservationStatistics;
-        theECDF = new double[numberOfMonteCarloRealizations];
+        computeECDF(inputGaussianRandomNumbers);
         computePeridogram = false;
         computeECDF = true;
         start();
     }
 
     /**
+     * Compute the periodogram value of the noise realizations.
+     *
+     * @param indexOfRealization : The index of gaussian noise realization.
+     *
+     * @return the periodogram value of the noise realizations.
+     */
+    protected abstract double computeNoisePeriodogramValue(final int indexOfRealization);
+
+    /**
+     * Compute the periodogram value of the observations.
+     *
+     * @return the periodogram value of the observations.
+     */
+    protected abstract double computeObservationPeriodogramValue();
+
+    /**
      * Compute the periodogram in a mono-thread process.
      *
-     * @param inputObservations    : the input observations.
-     * @param inputMeanAndVariance : the mean and variance of the input
-     *                             observations.
+     * @param inputObservations : the input observations.
      */
-    protected void computePeriodogramMonoThread(final double[] inputObservations,
-            final double inputObservationsStatistics) {
+    protected void computePeriodogramMonoThread(final double[] inputObservations) {
 
         theObservations = inputObservations;
-        theObservationsStatistics = inputObservationsStatistics;
+        fillObservationStatistics();
         periodogram = new double[numberOfTrialFrequencies];
         loopFrequenciesPeridogram();
     }
@@ -136,15 +145,12 @@ abstract class PeriodogramComputer extends Thread {
     /**
      * Compute the periodogram in a multi-thread process.
      *
-     * @param inputObservations    : the input observations.
-     * @param inputMeanAndVariance : the mean and variance of the input
-     *                             observations.
+     * @param inputObservations : the input observations.
      */
-    protected void computePeriodogramMultiThreads(final double[] inputObservations,
-            final double inputObservationsStatistics) {
+    protected void computePeriodogramMultiThreads(final double[] inputObservations) {
 
         theObservations = inputObservations;
-        theObservationsStatistics = inputObservationsStatistics;
+        fillObservationStatistics();
         periodogram = new double[numberOfTrialFrequencies];
         computePeridogram = true;
         computeECDF = false;
@@ -152,12 +158,14 @@ abstract class PeriodogramComputer extends Thread {
     }
 
     /**
-     * Compute the periodogram value.
-     *
-     * @return the periodogram value.
+     * Fill the statistics related to the observations
      */
-    protected abstract double computePeriodogramValue(final double[] meanSubtractedObservations,
-            final double observationStatistics);
+    protected abstract void fillObservationStatistics();
+
+    /**
+     * Fill the statistics related to the gaussian numbers
+     */
+    protected abstract void fillRandomNumbersStatistics();
 
     /**
      * Get the periodogram array.

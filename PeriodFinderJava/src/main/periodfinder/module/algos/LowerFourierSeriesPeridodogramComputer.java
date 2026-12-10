@@ -83,6 +83,9 @@ abstract class LowerFourierSeriesPeridodogramComputer extends HigherFourierSerie
             }
         }
 
-        return bestSpectrumValue * ratioOfDoF / (theVariance - bestSpectrumValue);
+        // Because of the F-Test, the F-variable will present discontinuties. We compute
+        // the normalize power instead
+        // return bestSpectrumValue * ratioOfDoF / (theVariance - bestSpectrumValue);
+        return bestSpectrumValue / theVariance;
     }
 }

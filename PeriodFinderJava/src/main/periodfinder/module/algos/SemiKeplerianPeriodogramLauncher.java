@@ -316,13 +316,39 @@ public final class SemiKeplerianPeriodogramLauncher extends PeriodogramLauncher 
         return combineECDFsMaximum(numberOfMonteCarloRealisations);
     }
 
+    /**
+     * Prepare the observations to the periodogram computation.
+     *
+     * @param inputObservations : the input observations.
+     *
+     * @return preProcessedObservations : The pre-processed observations.
+     */
     @Override
-    protected double fillStatistics(final double[] meanSubtractedObservations) {
+    protected double[] preprocessObservations(final double[] inputObservations) {
 
         if (isUnitWeight) {
-            return ObservationStatistics.computeVariance(meanSubtractedObservations);
+            return ObservationStatistics.subtractMean(inputObservations);
         } else {
-            return ObservationStatistics.computeVariance(weights, meanSubtractedObservations);
+            return ObservationStatistics.subtractMean(weights, inputObservations);
+        }
+    }
+
+    /**
+     * Do the needed pre-processing to the random numbers before the Monte-Carlo
+     *
+     * @param randomGaussianNumbers : the gaussian random numbers
+     */
+    @Override
+    protected void preprocessRandomNumbers(final double[][] randomGaussianNumbers) {
+
+        if (isUnitWeight) {
+            for (int iMC = 0; iMC < randomGaussianNumbers.length; iMC++) {
+                ObservationStatistics.subtractMeanInLine(randomGaussianNumbers[iMC]);
+            }
+        } else {
+            for (int iMC = 0; (iMC < randomGaussianNumbers.length); iMC++) {
+                ObservationStatistics.subtractMeanInLine(weights, randomGaussianNumbers[iMC]);
+            }
         }
     }
 }

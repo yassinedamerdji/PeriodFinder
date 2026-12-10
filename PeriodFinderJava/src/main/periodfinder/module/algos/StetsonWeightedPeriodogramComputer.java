@@ -41,13 +41,27 @@ final class StetsonWeightedPeriodogramComputer extends StetsonPeriodogramCompute
     }
 
     /**
-     * Compute the periodogram value.
+     * Compute the periodogram value of the noise realizations.
      *
-     * @return the periodogram value.
+     * @param indexOfRealization : The index of gaussian noise realization.
+     *
+     * @return the periodogram value of the noise realizations.
      */
     @Override
-    protected double computePeriodogramValue(final double[] observations, final double observationStatistics) {
+    protected double computeNoisePeriodogramValue(final int indexOfRealization) {
 
-        return computePeriodogramValueWeighted(observations, squareErrorBars, observationStatistics);
+        return computePeriodogramValueWeighted(gaussianRandomNumbers[indexOfRealization], squareErrorBars,
+                q90InterquantileNoises[indexOfRealization]);
+    }
+
+    /**
+     * Compute the periodogram value.
+     *
+     * @return the periodogram value of the observations.
+     */
+    @Override
+    protected double computeObservationPeriodogramValue() {
+
+        return computePeriodogramValueWeighted(theObservations, squareErrorBars, q90InterquantileObservations);
     }
 }

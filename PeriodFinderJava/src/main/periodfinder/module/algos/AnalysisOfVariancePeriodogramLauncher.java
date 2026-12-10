@@ -1,6 +1,7 @@
 package periodfinder.module.algos;
 
 import periodfinder.module.containers.FrequencyGrid;
+import periodfinder.module.containers.ObservationStatistics;
 
 /**
  * This is the entry point to the Analysis Of Variance Periodogram, launching
@@ -150,17 +151,38 @@ public final class AnalysisOfVariancePeriodogramLauncher extends PeriodogramLaun
     }
 
     /**
-     * Fill the statistics.
+     * Prepare the observations to the periodogram computation.
      *
-     * @param observations : The observations.
+     * @param inputObservations : the input observations.
      *
-     * @return Nothing in this case (all has been done in the preparation of
-     *         observations).
+     * @return preProcessedObservations : The pre-processed observations.
      */
     @Override
-    protected double fillStatistics(final double[] observations) {
+    protected double[] preprocessObservations(final double[] inputObservations) {
 
-        // No statistics are needed
-        return Double.NaN;
+        if (isUnitWeight) {
+            return ObservationStatistics.subtractMean(inputObservations);
+        } else {
+            return ObservationStatistics.subtractMean(weights, inputObservations);
+        }
+    }
+
+    /**
+     * Do the needed pre-processing to the random numbers before the Monte-Carlo
+     *
+     * @param randomGaussianNumbers : the gaussian random numbers
+     */
+    @Override
+    protected void preprocessRandomNumbers(final double[][] randomGaussianNumbers) {
+
+        if (isUnitWeight) {
+            for (int iMC = 0; iMC < randomGaussianNumbers.length; iMC++) {
+                ObservationStatistics.subtractMeanInLine(randomGaussianNumbers[iMC]);
+            }
+        } else {
+            for (int iMC = 0; (iMC < randomGaussianNumbers.length); iMC++) {
+                ObservationStatistics.subtractMeanInLine(weights, randomGaussianNumbers[iMC]);
+            }
+        }
     }
 }

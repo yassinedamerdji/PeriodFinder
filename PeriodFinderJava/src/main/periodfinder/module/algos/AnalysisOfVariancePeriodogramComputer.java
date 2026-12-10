@@ -21,6 +21,9 @@ abstract class AnalysisOfVariancePeriodogramComputer extends PeriodogramComputer
     /** numberOfObservations - numberOfBins */
     private final int nMinusNumberOfBins;
 
+    /** The index of phase bins */
+    private final int[] indexOfPhaseBins;
+
     /** The sum of weights per bin */
     private final double[] sumOfWeightsPerBin;
 
@@ -29,9 +32,6 @@ abstract class AnalysisOfVariancePeriodogramComputer extends PeriodogramComputer
 
     /** The square of observations in every bin */
     private final double[] sumOfSquareObservationsInBin;
-
-    /** The current frequency */
-    private double currentFrequency;
 
     /**
      * The class constructor.
@@ -59,6 +59,7 @@ abstract class AnalysisOfVariancePeriodogramComputer extends PeriodogramComputer
         numberOfBins = inputNumberOfBins;
         numberOfBinsMinusOne = numberOfBins - 1;
         nMinusNumberOfBins = numberOfObservations - numberOfBins;
+        indexOfPhaseBins = new int[numberOfObservations];
         meanOfObservationsInBin = new double[numberOfBins];
         sumOfSquareObservationsInBin = new double[numberOfBins];
         sumOfWeightsPerBin = new double[numberOfBins];
@@ -74,20 +75,12 @@ abstract class AnalysisOfVariancePeriodogramComputer extends PeriodogramComputer
     protected double computePeriodogramValueUnitWeight(final double[] meanSubtractedObservations) {
 
         /* Reset to zero */
-        Arrays.fill(sumOfWeightsPerBin, 0.);
         Arrays.fill(meanOfObservationsInBin, 0.);
         Arrays.fill(sumOfSquareObservationsInBin, 0.);
 
         for (int iMes = 0; iMes < numberOfObservations; iMes++) {
 
-            final double phase = UsefulFunctions.computeFloatingPart(observationDates[iMes] * currentFrequency);
-            int iBin = (int) (phase * numberOfBins);
-
-            if (iBin == numberOfBins) {
-                iBin = numberOfBinsMinusOne;
-            }
-
-            sumOfWeightsPerBin[iBin] += 1;
+            final int iBin = indexOfPhaseBins[iMes];
             meanOfObservationsInBin[iBin] += meanSubtractedObservations[iMes];
             sumOfSquareObservationsInBin[iBin] += meanSubtractedObservations[iMes] * meanSubtractedObservations[iMes];
         }
@@ -105,7 +98,6 @@ abstract class AnalysisOfVariancePeriodogramComputer extends PeriodogramComputer
                 // meanSubtractedObservations : mean = 0
                 final double deltaMean = meanOfObservationsInBin[iBin];
                 squareS1 += sumOfWeightsPerBin[iBin] * deltaMean * deltaMean;
-
                 squareS2 += sumOfSquareObservationsInBin[iBin];
             }
         }
@@ -128,20 +120,12 @@ abstract class AnalysisOfVariancePeriodogramComputer extends PeriodogramComputer
             final double[] meanSubtractedObservations) {
 
         /* Reset to zero */
-        Arrays.fill(sumOfWeightsPerBin, 0.);
         Arrays.fill(meanOfObservationsInBin, 0.);
         Arrays.fill(sumOfSquareObservationsInBin, 0.);
 
         for (int iMes = 0; iMes < numberOfObservations; iMes++) {
 
-            final double phase = UsefulFunctions.computeFloatingPart(observationDates[iMes] * currentFrequency);
-            int iBin = (int) (phase * numberOfBins);
-
-            if (iBin == numberOfBins) {
-                iBin = numberOfBinsMinusOne;
-            }
-
-            sumOfWeightsPerBin[iBin] += weights[iMes];
+            final int iBin = indexOfPhaseBins[iMes];
             meanOfObservationsInBin[iBin] += weights[iMes] * meanSubtractedObservations[iMes];
             sumOfSquareObservationsInBin[iBin] += weights[iMes] * meanSubtractedObservations[iMes]
                     * meanSubtractedObservations[iMes];
@@ -172,6 +156,44 @@ abstract class AnalysisOfVariancePeriodogramComputer extends PeriodogramComputer
     }
 
     /**
+     * Fill the index of bins.
+     */
+    private void fillIndexOfBins() {
+
+        /* Reset to zero */
+        Arrays.fill(sumOfWeightsPerBin, 0.);
+
+        for (int iMes = 0; iMes < numberOfObservations; iMes++) {
+
+            final double phase = UsefulFunctions.computeFloatingPart(observationDates[iMes] * currentFrequency);
+            int iBin = (int) (phase * numberOfBins);
+
+            if (iBin == numberOfBins) {
+                iBin = numberOfBinsMinusOne;
+            }
+
+            indexOfPhaseBins[iMes] = iBin;
+            sumOfWeightsPerBin[iBin] += 1;
+        }
+    }
+
+    /**
+     * Fill the statistics related to the observations
+     */
+    @Override
+    protected void fillObservationStatistics() {
+
+    }
+
+    /**
+     * Fill the statistics related to Ggaussian numbers
+     */
+    @Override
+    protected void fillRandomNumbersStatistics() {
+
+    }
+
+    /**
      * Loop over frequencies to compute the ECDF.
      */
     @Override
@@ -183,6 +205,8 @@ abstract class AnalysisOfVariancePeriodogramComputer extends PeriodogramComputer
         for (int indexOfFrequency = 0; indexOfFrequency < numberOfTrialFrequencies; indexOfFrequency++) {
 
             currentFrequency = lowestFrequency + (indexOfFrequency + numberOfShiftFrequencies) * stepFrequency;
+            // Fill the index of bins once for all noise realizations.
+            fillIndexOfBins();
             makeMonteCarlo();
         }
     }
@@ -197,7 +221,8 @@ abstract class AnalysisOfVariancePeriodogramComputer extends PeriodogramComputer
         for (int indexOfFrequency = 0; indexOfFrequency < numberOfTrialFrequencies; indexOfFrequency++) {
 
             currentFrequency = lowestFrequency + (indexOfFrequency + numberOfShiftFrequencies) * stepFrequency;
-            periodogram[indexOfFrequency] = computePeriodogramValue(theObservations, Double.NaN);
+            fillIndexOfBins();
+            periodogram[indexOfFrequency] = computeObservationPeriodogramValue();
         }
     }
 
@@ -210,7 +235,7 @@ abstract class AnalysisOfVariancePeriodogramComputer extends PeriodogramComputer
         /* Loop over Monte-Carlo realizations */
         for (int iMC = 0; iMC < numberOfMonteCarloRealizations; iMC++) {
 
-            final double theDistance = computePeriodogramValue(gaussianRandomNumbers[iMC], Double.NaN);
+            final double theDistance = computeNoisePeriodogramValue(iMC);
 
             if (theECDF[iMC] < theDistance) {
                 theECDF[iMC] = theDistance;

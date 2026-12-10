@@ -27,8 +27,11 @@ final class ConditionalEntropyPeriodogramComputer extends PeriodogramComputer {
     /** numberOfFluxBins - 1 */
     private final int numberOfFluxBinsMinusOne;
 
-    /** The current frequency */
-    private double currentFrequency;
+    /** The index of phase bins */
+    private final int[] indexOfPhaseBins;
+
+    /** The index of flux bins */
+    private final int[] indexOfFluxBins;
 
     /**
      * The class constructor.
@@ -58,20 +61,39 @@ final class ConditionalEntropyPeriodogramComputer extends PeriodogramComputer {
         numberOfPhaseBinsMinusOne = numberOfPhaseBins - 1;
         numberOfFluxBins = inputNumberOfFluxBins;
         numberOfFluxBinsMinusOne = numberOfFluxBins - 1;
+        indexOfPhaseBins = new int[numberOfObservations];
+        indexOfFluxBins = new int[numberOfObservations];
         counts = new int[numberOfPhaseBins][numberOfFluxBins];
     }
 
     /**
      * Compute the periodogram value. Unit weighting scheme.
      *
-     * @param standardizedObservations : the standardized observations
-     *                                 ((observations - min) / (max - min)).
-     * @param notNeeded                : A not needed value (might be NaN)
      *
      * @return the periodogram value.
      */
     @Override
-    protected double computePeriodogramValue(final double[] standardizedObservations, final double notNeeded) {
+    protected double computeNoisePeriodogramValue(final int indexOfRealization) {
+        return computePeriodogram();
+    }
+
+    /**
+     * Compute the periodogram value. Unit weighting scheme.
+     *
+     *
+     * @return the periodogram value.
+     */
+    @Override
+    protected double computeObservationPeriodogramValue() {
+        return computePeriodogram();
+    }
+
+    /**
+     * Compute the periodogram value. Unit weighting scheme.
+     *
+     * @return the periodogram value.
+     */
+    private double computePeriodogram() {
 
         /* One pass over the points: count them per (base phase bin, flux bin) */
         for (int iPhase = 0; iPhase < numberOfPhaseBins; iPhase++) {
@@ -84,18 +106,8 @@ final class ConditionalEntropyPeriodogramComputer extends PeriodogramComputer {
          */
         for (int iMes = 0; iMes < numberOfObservations; iMes++) {
 
-            final double phase = UsefulFunctions.computeFloatingPart(observationDates[iMes] * currentFrequency);
-
-            int phaseBin = (int) (phase * numberOfPhaseBins);
-            if (phaseBin >= numberOfPhaseBins) {
-                phaseBin = numberOfPhaseBinsMinusOne;
-            }
-
-            int fluxBin = (int) (standardizedObservations[iMes] * numberOfFluxBins);
-            if (fluxBin >= numberOfFluxBins) {
-                fluxBin = numberOfFluxBinsMinusOne;
-            }
-
+            final int phaseBin = indexOfPhaseBins[iMes];
+            final int fluxBin = indexOfFluxBins[iMes];
             counts[phaseBin][fluxBin]++;
         }
 
@@ -140,6 +152,52 @@ final class ConditionalEntropyPeriodogramComputer extends PeriodogramComputer {
     }
 
     /**
+     * Fill the index of bins.
+     */
+    private void fillIndexOfFluxBins(final double[] standardizedObservations) {
+
+        for (int iMes = 0; iMes < numberOfObservations; iMes++) {
+
+            indexOfFluxBins[iMes] = (int) (standardizedObservations[iMes] * numberOfFluxBins);
+            if (indexOfFluxBins[iMes] >= numberOfFluxBins) {
+                indexOfFluxBins[iMes] = numberOfFluxBinsMinusOne;
+            }
+        }
+    }
+
+    /**
+     * Fill the index of bins.
+     */
+    private void fillIndexOfPhaseBins() {
+
+        for (int iMes = 0; iMes < numberOfObservations; iMes++) {
+
+            final double phase = UsefulFunctions.computeFloatingPart(observationDates[iMes] * currentFrequency);
+            indexOfPhaseBins[iMes] = (int) (phase * numberOfPhaseBins);
+
+            if (indexOfPhaseBins[iMes] == numberOfPhaseBins) {
+                indexOfPhaseBins[iMes] = numberOfPhaseBinsMinusOne;
+            }
+        }
+    }
+
+    /**
+     * Fill the statistics related to the observations
+     */
+    @Override
+    protected void fillObservationStatistics() {
+
+    }
+
+    /**
+     * Fill the statistics related to Ggaussian numbers
+     */
+    @Override
+    protected void fillRandomNumbersStatistics() {
+
+    }
+
+    /**
      * Loop over frequencies to compute the ECDF.
      */
     @Override
@@ -152,6 +210,8 @@ final class ConditionalEntropyPeriodogramComputer extends PeriodogramComputer {
         for (int indexOfFrequency = 0; indexOfFrequency < numberOfTrialFrequencies; indexOfFrequency++) {
 
             currentFrequency = lowestFrequency + (indexOfFrequency + numberOfShiftFrequencies) * stepFrequency;
+            // Fill the index of bins once for all noise realizations.
+            fillIndexOfPhaseBins();
             makeMonteCarlo();
         }
     }
@@ -162,11 +222,15 @@ final class ConditionalEntropyPeriodogramComputer extends PeriodogramComputer {
     @Override
     protected void loopFrequenciesPeridogram() {
 
+        /* Fill the index of bins of flux once */
+        fillIndexOfFluxBins(theObservations);
+
         /* Loop over frequencies */
         for (int indexOfFrequency = 0; indexOfFrequency < numberOfTrialFrequencies; indexOfFrequency++) {
 
             currentFrequency = lowestFrequency + (indexOfFrequency + numberOfShiftFrequencies) * stepFrequency;
-            periodogram[indexOfFrequency] = computePeriodogramValue(theObservations, Double.NaN);
+            fillIndexOfPhaseBins();
+            periodogram[indexOfFrequency] = computeObservationPeriodogramValue();
         }
     }
 
@@ -179,7 +243,8 @@ final class ConditionalEntropyPeriodogramComputer extends PeriodogramComputer {
         /* Loop over Monte-Carlo realizations */
         for (int iMC = 0; iMC < numberOfMonteCarloRealizations; iMC++) {
 
-            final double theDistance = computePeriodogramValue(gaussianRandomNumbers[iMC], Double.NaN);
+            fillIndexOfFluxBins(gaussianRandomNumbers[iMC]);
+            final double theDistance = computeNoisePeriodogramValue(iMC);
 
             if (theECDF[iMC] > theDistance) {
                 theECDF[iMC] = theDistance;

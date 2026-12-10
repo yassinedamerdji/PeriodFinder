@@ -7,7 +7,6 @@ import org.apache.commons.rng.sampling.distribution.BoxMullerNormalizedGaussianS
 import org.apache.commons.rng.simple.RandomSource;
 
 import periodfinder.module.containers.FrequencyGrid;
-import periodfinder.module.containers.ObservationStatistics;
 
 /**
  * This is the entry point to select and launch the periodogram of ECDF
@@ -208,20 +207,20 @@ public abstract class PeriodogramLauncher {
     /**
      * Compute the ECDF with 1 or multi-threads.
      *
-     * @param randomGaussianNumbers  : The random gaussian numbers.
-     * @param randomNumberStatistics : The means and variances of rows of the random
-     *                               gaussian numbers matrix.
+     * @param randomGaussianNumbers : The random gaussian numbers.
      *
      * @return the ECDF.
      *
      * @throws InterruptedException : Interruption of a thread.
      */
-    public double[] computeECDF(final double[][] randomGaussianNumbers, final double[] randomNumberStatistics)
-            throws InterruptedException {
+    public double[] computeECDF(final double[][] randomGaussianNumbers) throws InterruptedException {
+
+        // We preprocess the gaussian numbers
+        preprocessRandomNumbers(randomGaussianNumbers);
 
         if (numberOfThreads == 1) {
 
-            thePeriodogramComputer[0].computeECDFMonoThread(randomGaussianNumbers, randomNumberStatistics);
+            thePeriodogramComputer[0].computeECDFMonoThread(randomGaussianNumbers);
 
             return thePeriodogramComputer[0].getTheECDF();
 
@@ -232,10 +231,10 @@ public abstract class PeriodogramLauncher {
 
             for (int iThread = 0; iThread < numberOfThreads; iThread++) {
 
-                thePeriodogramComputer[iThread].computeECDFMultiThreads(randomGaussianNumbers, randomNumberStatistics);
+                thePeriodogramComputer[iThread].computeECDFMultiThreads(randomGaussianNumbers);
             }
 
-            return combineECDFs(randomNumberStatistics.length);
+            return combineECDFs(randomGaussianNumbers.length);
         }
     }
 
@@ -254,7 +253,6 @@ public abstract class PeriodogramLauncher {
             throws InterruptedException {
 
         final double[][] randomGaussianNumbers = new double[numberOfMonteCarloRealisations][observationDates.length];
-        final double[] randomNumberStatistics = new double[numberOfMonteCarloRealisations];
 
         final UniformRandomProvider theUniformGenerator = RandomSource.MWC_256.create(randomSeed);
         final BoxMullerNormalizedGaussianSampler theRandomGenerator = new BoxMullerNormalizedGaussianSampler(
@@ -269,22 +267,16 @@ public abstract class PeriodogramLauncher {
                     randomGaussianNumbers[iMC][iMes] = theRandomGenerator.sample();
                 }
 
-                preprocessObservationInlineUnitWeights(randomGaussianNumbers[iMC]);
-
             } else {
 
                 for (int iMes = 0; iMes < observationDates.length; iMes++) {
 
                     randomGaussianNumbers[iMC][iMes] = errorBars[iMes] * theRandomGenerator.sample();
                 }
-
-                preprocessObservationInlineWeighted(randomGaussianNumbers[iMC]);
             }
-
-            randomNumberStatistics[iMC] = fillStatistics(randomGaussianNumbers[iMC]);
         }
 
-        return computeECDF(randomGaussianNumbers, randomNumberStatistics);
+        return computeECDF(randomGaussianNumbers);
     }
 
     /**
@@ -310,28 +302,20 @@ public abstract class PeriodogramLauncher {
     /**
      * Compute the periodogram.
      *
-     * @param observations : the observations.
+     * @param inputObservations : the observations.
      *
      * @return totalPeridogram : the peridogram.
      *
      * @throws InterruptedException : Interruption of a thread.
      */
-    public double[] computePeriodogram(final double[] observations) throws InterruptedException {
+    public double[] computePeriodogram(final double[] inputObservations) throws InterruptedException {
 
-        // Subtract the mean of observations
-        final double[] meanSubtractedObservations;
-        if (isUnitWeight) {
-            meanSubtractedObservations = preprocessObservationUnitWeights(observations);
-        } else {
-            meanSubtractedObservations = preprocessObservationWeighted(observations);
-        }
-
-        final double theObservationStatistics = fillStatistics(meanSubtractedObservations);
+        // pre-process the observations
+        final double[] preprocessedObservations = preprocessObservations(inputObservations);
 
         if (numberOfThreads == 1) {
 
-            thePeriodogramComputer[0].computePeriodogramMonoThread(meanSubtractedObservations,
-                    theObservationStatistics);
+            thePeriodogramComputer[0].computePeriodogramMonoThread(preprocessedObservations);
 
             return thePeriodogramComputer[0].getPeriodogram();
 
@@ -341,8 +325,7 @@ public abstract class PeriodogramLauncher {
             allocateThreads();
 
             for (int iThread = 0; iThread < numberOfThreads; iThread++) {
-                thePeriodogramComputer[iThread].computePeriodogramMultiThreads(meanSubtractedObservations,
-                        theObservationStatistics);
+                thePeriodogramComputer[iThread].computePeriodogramMultiThreads(preprocessedObservations);
             }
 
             final double[] totalPeridogram = new double[totalNumberOfTrialFrequencies];
@@ -402,8 +385,6 @@ public abstract class PeriodogramLauncher {
         }
     }
 
-    protected abstract double fillStatistics(final double[] meanSubtractedObservations);
-
     /**
      * Compute the normalized weights
      *
@@ -422,19 +403,19 @@ public abstract class PeriodogramLauncher {
         return theWeights;
     }
 
-    protected void preprocessObservationInlineUnitWeights(final double[] observations) {
-        ObservationStatistics.subtractMeanInLine(observations);
-    }
+    /**
+     * Do the needed pre-processing to the observations
+     *
+     * @param inputObservations : the input observations.
+     *
+     * @return The pre-processed observations.
+     */
+    protected abstract double[] preprocessObservations(final double[] inputObservations);
 
-    protected void preprocessObservationInlineWeighted(final double[] observations) {
-        ObservationStatistics.subtractMeanInLine(weights, observations);
-    }
-
-    protected double[] preprocessObservationUnitWeights(final double[] observations) {
-        return ObservationStatistics.subtractMean(observations);
-    }
-
-    protected double[] preprocessObservationWeighted(final double[] observations) {
-        return ObservationStatistics.subtractMean(weights, observations);
-    }
+    /**
+     * Do the needed pre-processing to the random numbers before the Monte-Carlo
+     *
+     * @param randomGaussianNumbers : the gaussian random numbers
+     */
+    protected abstract void preprocessRandomNumbers(final double[][] randomGaussianNumbers);
 }

@@ -98,41 +98,28 @@ public final class ConditionalEntropyPeriodogramLauncher extends PeriodogramLaun
     }
 
     /**
-     * Fill the statistics.
+     * Prepare the observations to the periodogram computation.
      *
-     * @param observations : The observations.
+     * @param inputObservations : the input observations.
      *
-     * @return Nothing in this case (all has been done in the preparation of
-     *         observations).
+     * @return preProcessedObservations : The pre-processed observations.
      */
     @Override
-    protected double fillStatistics(final double[] observations) {
-        return Double.NaN;
+    protected double[] preprocessObservations(final double[] inputObservations) {
+
+        return ObservationStatistics.standardize(inputObservations);
     }
 
     /**
-     * Preprocessing of the observations. We standardize the observations = subtract
-     * the minimum and divide by the range. The modifications are inline.
+     * Do the needed pre-processing to the random numbers before the Monte-Carlo
      *
-     * @param observations : The observations.
-     *
+     * @param randomGaussianNumbers : the gaussian random numbers
      */
     @Override
-    protected void preprocessObservationInlineUnitWeights(final double[] observations) {
-        ObservationStatistics.standardizeInLine(observations);
-    }
+    protected void preprocessRandomNumbers(final double[][] randomGaussianNumbers) {
 
-    /**
-     * Preprocessing of the observations. We standardize the observations = subtract
-     * the minimum and divide by the range.
-     *
-     * @param observations : The observations.
-     *
-     * @return The standardized observations.
-     *
-     */
-    @Override
-    protected double[] preprocessObservationUnitWeights(final double[] observations) {
-        return ObservationStatistics.standardize(observations);
+        for (int iMC = 0; iMC < randomGaussianNumbers.length; iMC++) {
+            ObservationStatistics.standardizeInLine(randomGaussianNumbers[iMC]);
+        }
     }
 }

@@ -40,16 +40,26 @@ final class AnalysisOfVarianceWeightedPeriodogramComputer extends AnalysisOfVari
     }
 
     /**
-     * Compute the periodogram value. Unit weighting scheme.
+     * Compute the periodogram value of the noise realizations.
      *
-     * @param meanSubtractedObservations : the mean subtracted observations.
-     * @param notNeeded                  : A not needed value (might be NaN)
+     * @param indexOfRealization : The index of gaussian noise realization.
      *
-     * @return the periodogram value.
+     * @return the periodogram value of the noise realizations.
      */
     @Override
-    protected double computePeriodogramValue(final double[] meanSubtractedObservations, final double notNeeded) {
+    protected double computeNoisePeriodogramValue(final int indexOfRealization) {
 
-        return computePeriodogramValueWeighted(weights, meanSubtractedObservations);
+        return computePeriodogramValueWeighted(weights, gaussianRandomNumbers[indexOfRealization]);
+    }
+
+    /**
+     * Compute the periodogram value.
+     *
+     * @return the periodogram value of the observations.
+     */
+    @Override
+    protected double computeObservationPeriodogramValue() {
+
+        return computePeriodogramValueWeighted(weights, theObservations);
     }
 }

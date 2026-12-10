@@ -1,7 +1,6 @@
 package periodfinder.module.algos;
 
 import periodfinder.module.containers.FrequencyGrid;
-import periodfinder.module.containers.ObservationStatistics;
 
 /**
  * This is the entry point to select and launch the periodogram of ECDF
@@ -133,31 +132,23 @@ public final class StetsonPeriodogramLauncher extends PeriodogramLauncher {
         return combineECDFsMinimum(numberOfMonteCarloRealisations);
     }
 
+    /**
+     * Prepare the observations to the periodogram computation.
+     *
+     * @param inputObservations : the input observations.
+     */
     @Override
-    protected double fillStatistics(final double[] meanSubtractedObservations) {
+    protected double[] preprocessObservations(final double[] inputObservations) {
 
-        return ObservationStatistics.computeQ90(meanSubtractedObservations);
+        return inputObservations;
     }
 
+    /**
+     * Do the needed pre-processing to the random numbers before the Monte-Carlo
+     *
+     * @param randomGaussianNumbers : the gaussian random numbers
+     */
     @Override
-    protected void preprocessObservationInlineUnitWeights(final double[] observations) {
-        // Mean subtraction is not needed
-    }
-
-    @Override
-    protected void preprocessObservationInlineWeighted(final double[] observations) {
-        // Mean subtraction is not needed
-    }
-
-    @Override
-    protected double[] preprocessObservationUnitWeights(final double[] observations) {
-        // Mean subtraction is not needed
-        return observations;
-    }
-
-    @Override
-    protected double[] preprocessObservationWeighted(final double[] observations) {
-        // Mean subtraction is not needed
-        return observations;
+    protected void preprocessRandomNumbers(final double[][] randomGaussianNumbers) {
     }
 }

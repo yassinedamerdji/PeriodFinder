@@ -2,6 +2,7 @@ package periodfinder.module.algos;
 
 import java.util.Arrays;
 
+import periodfinder.module.containers.ObservationStatistics;
 import periodfinder.module.tools.UsefulFunctions;
 
 /**
@@ -12,6 +13,9 @@ import periodfinder.module.tools.UsefulFunctions;
  */
 abstract class StetsonPeriodogramComputer extends PeriodogramComputer {
 
+    /**
+     * Container class for sorted phases
+     */
     private final class SortedPhase implements Comparable<SortedPhase> {
 
         /** The index of measurement */
@@ -50,6 +54,21 @@ abstract class StetsonPeriodogramComputer extends PeriodogramComputer {
     /** The array of phases. */
     private final SortedPhase[] sortedPhases;
 
+    /**
+     * The 90% interquantile of the observations. Used to normalize the peridogram.
+     */
+    protected double q90InterquantileObservations;
+
+    /**
+     * The 90% interquantile of the noise realizations. Used to normalize the
+     * peridogram.
+     */
+    protected double[] q90InterquantileNoises;
+
+    /**
+     * Epsilon added to avoid dividing by zero when 2 phases are very close to each
+     * other.
+     */
     private final double epsilon;
 
     /**
@@ -89,14 +108,14 @@ abstract class StetsonPeriodogramComputer extends PeriodogramComputer {
      *
      * @return the periodogram value.
      */
-    protected final double computePeriodogramValueUnitWeight(final double[] observations,
+    protected final double computePeriodogramValueUnitWeight(final double[] arrayOfObservations,
             final double q90Interquantile) {
 
         /* The last phase */
         double deltaPhase = 1. + sortedPhases[0].normalizedPhase
                 - sortedPhases[numberOfObservationsMinusOne].normalizedPhase;
-        double deltaObservation = observations[sortedPhases[0].indexOfMeasurement]
-                - observations[sortedPhases[numberOfObservationsMinusOne].indexOfMeasurement];
+        double deltaObservation = arrayOfObservations[sortedPhases[0].indexOfMeasurement]
+                - arrayOfObservations[sortedPhases[numberOfObservationsMinusOne].indexOfMeasurement];
         double theDistance = Math.abs(deltaObservation) / (deltaPhase + epsilon);
 
         int index = 0;
@@ -104,8 +123,8 @@ abstract class StetsonPeriodogramComputer extends PeriodogramComputer {
 
             final int indexPlusOne = index + 1;
             deltaPhase = sortedPhases[indexPlusOne].normalizedPhase - sortedPhases[index].normalizedPhase;
-            deltaObservation = observations[sortedPhases[indexPlusOne].indexOfMeasurement]
-                    - observations[sortedPhases[index].indexOfMeasurement];
+            deltaObservation = arrayOfObservations[sortedPhases[indexPlusOne].indexOfMeasurement]
+                    - arrayOfObservations[sortedPhases[index].indexOfMeasurement];
             theDistance += Math.abs(deltaObservation) / (deltaPhase + epsilon);
             index = indexPlusOne;
         }
@@ -151,6 +170,28 @@ abstract class StetsonPeriodogramComputer extends PeriodogramComputer {
     }
 
     /**
+     * Fill the statistics related to the observations
+     */
+    @Override
+    protected void fillObservationStatistics() {
+
+        q90InterquantileObservations = ObservationStatistics.computeQ90(theObservations);
+    }
+
+    /**
+     * Fill the statistics related to Ggaussian numbers
+     */
+    @Override
+    protected void fillRandomNumbersStatistics() {
+
+        q90InterquantileNoises = new double[numberOfMonteCarloRealizations];
+
+        for (int iMC = 0; iMC < numberOfMonteCarloRealizations; iMC++) {
+            q90InterquantileNoises[iMC] = ObservationStatistics.computeQ90(gaussianRandomNumbers[iMC]);
+        }
+    }
+
+    /**
      * Loop over frequencies to compute the ECDF.
      */
     @Override
@@ -192,7 +233,7 @@ abstract class StetsonPeriodogramComputer extends PeriodogramComputer {
 
             Arrays.sort(sortedPhases);
 
-            periodogram[indexOfFrequency] = computePeriodogramValue(theObservations, theObservationsStatistics);
+            periodogram[indexOfFrequency] = computeObservationPeriodogramValue();
         }
     }
 
@@ -205,8 +246,7 @@ abstract class StetsonPeriodogramComputer extends PeriodogramComputer {
         /* Loop over Monte-Carlo realizations */
         for (int iMC = 0; iMC < numberOfMonteCarloRealizations; iMC++) {
 
-            final double theDistanceNormalized = computePeriodogramValue(gaussianRandomNumbers[iMC],
-                    randomNumbersStatistics[iMC]);
+            final double theDistanceNormalized = computeNoisePeriodogramValue(iMC);
 
             if (theECDF[iMC] > theDistanceNormalized) {
                 // System.out.println(allCPUsHighestPeaks[indexOfCPU][0]);
