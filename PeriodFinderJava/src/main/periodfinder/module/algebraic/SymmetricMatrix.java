@@ -9,7 +9,7 @@ package periodfinder.module.algebraic;
 public final class SymmetricMatrix {
 
     /** the data array */
-    protected final double[][] data;
+    private final double[][] data;
 
     /** the dimension */
     private final int dimension;

@@ -26,13 +26,9 @@ public final class IncrementalCholeskyDecomposition {
     /**
      * The dimension of the matrix
      */
-    private final int matrixDimension;
-
-    /**
-     * The dimension of the matrix
-     */
     private final int matrixDimensionMinusOne;
 
+    /** The square root of the diagonal used by the Jacobi preconditionning */
     private final double[] sqrtOfDiagonal;
 
     /**
@@ -42,12 +38,11 @@ public final class IncrementalCholeskyDecomposition {
      */
     public IncrementalCholeskyDecomposition(final int theMatrixDimension) {
 
-        matrixDimension = theMatrixDimension;
-        matrixDimensionMinusOne = matrixDimension - 1;
-        matrixL = new SymmetricMatrix(matrixDimension);
-        workingCopy = new SymmetricMatrix(matrixDimension);
-        intermediateArray = new double[matrixDimension];
-        sqrtOfDiagonal = new double[matrixDimension];
+        matrixDimensionMinusOne = theMatrixDimension - 1;
+        matrixL = new SymmetricMatrix(theMatrixDimension);
+        workingCopy = new SymmetricMatrix(theMatrixDimension);
+        intermediateArray = new double[theMatrixDimension];
+        sqrtOfDiagonal = new double[theMatrixDimension];
     }
 
     /**
@@ -184,7 +179,7 @@ public final class IncrementalCholeskyDecomposition {
      * @return true if the matrix is not definite positive matrix, false otherwise.
      *
      */
-    private final boolean doJacobiPreconditionning(final int indexOfFirstRow, final int indexOfLastRow) {
+    private boolean doJacobiPreconditionning(final int indexOfFirstRow, final int indexOfLastRow) {
 
         for (int iRow = indexOfFirstRow; iRow <= indexOfLastRow; iRow++) {
 
