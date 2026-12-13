@@ -118,8 +118,8 @@ public final class ConditionalEntropyPeriodogramLauncher extends PeriodogramLaun
     @Override
     protected void preprocessRandomNumbers(final double[][] randomGaussianNumbers) {
 
-        for (int iMC = 0; iMC < randomGaussianNumbers.length; iMC++) {
-            ObservationStatistics.standardizeInLine(randomGaussianNumbers[iMC]);
+        for (double[] oneRealization : randomGaussianNumbers) {
+            ObservationStatistics.standardizeInLine(oneRealization);
         }
     }
 }

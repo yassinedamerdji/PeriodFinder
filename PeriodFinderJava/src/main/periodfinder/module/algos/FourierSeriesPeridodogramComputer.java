@@ -20,7 +20,10 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
     /** 3-sigma probability */
     protected static final double PROBABILITY_THRESHOLD = Erf.value(3. / Math.sqrt(2.));
 
+    /** The index of cosine */
     private static final int INDEX_COS1 = 0;
+
+    /** The index of sine */
     private static final int INDEX_SIN1 = 1;
 
     /**
@@ -150,8 +153,13 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
      */
     private final int resetCosinSineEvery;
 
+    /**
+     * The number of cycles where we update cosine and sine using trigonometric
+     * methods
+     */
     private final int numberOfFullCycles;
 
+    /** The number of ietrations in the last cycle. */
     private final int numberOfRemainingCycles;
 
     /** The variance of observations */
@@ -401,8 +409,7 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
      */
     protected final void fillJacobianMatrixUnitWeight(final int iHarStart, final int iHarEnd) {
 
-        int iHar = iHarStart;
-        int indexCosMinusTwo = 2 * (iHar - 1);
+        int indexCosMinusTwo = 2 * (iHarStart - 1);
         int indexSinMinusTwo = indexCosMinusTwo + 1;
         final int lastIndex = 2 * (iHarEnd - 1);
 
@@ -443,8 +450,7 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
     protected final void fillJacobianMatrixWeighted(final int iHarStart, final int iHarEnd,
             final double[] normalizedWeights) {
 
-        int iHar = iHarStart;
-        int indexCosMinusTwo = 2 * (iHar - 1);
+        int indexCosMinusTwo = 2 * (iHarStart - 1);
         int indexSinMinusTwo = indexCosMinusTwo + 1;
         final int lastIndex = 2 * (iHarEnd - 1);
 
@@ -501,7 +507,7 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
         return Math.atan2(-fitCoefficients[indexSin], fitCoefficients[indexCos]);
     }
 
-    private final void incrementTrigonometry(final int iMes) {
+    private void incrementTrigonometry(final int iMes) {
 
         final double copyCos = jacobianMatrix[0][iMes];
         final double copySin = jacobianMatrix[1][iMes];

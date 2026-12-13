@@ -180,7 +180,7 @@ public final class AnalysisOfVariancePeriodogramLauncher extends PeriodogramLaun
                 ObservationStatistics.subtractMeanInLine(randomGaussianNumbers[iMC]);
             }
         } else {
-            for (int iMC = 0; (iMC < randomGaussianNumbers.length); iMC++) {
+            for (int iMC = 0; iMC < randomGaussianNumbers.length; iMC++) {
                 ObservationStatistics.subtractMeanInLine(weights, randomGaussianNumbers[iMC]);
             }
         }

@@ -116,7 +116,7 @@ final class ConditionalEntropyPeriodogramComputer extends PeriodogramComputer {
         for (int iPhase = 0; iPhase < numberOfPhaseBins; iPhase++) {
 
             /* The overlapping bin is made of the base bins (iPhase - 1) and iPhase */
-            int previous = (iPhase + numberOfPhaseBinsMinusOne);
+            int previous = iPhase + numberOfPhaseBinsMinusOne;
             if (previous >= numberOfPhaseBins) {
                 previous -= numberOfPhaseBins;
             }

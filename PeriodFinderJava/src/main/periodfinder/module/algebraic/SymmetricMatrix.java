@@ -154,7 +154,7 @@ public final class SymmetricMatrix {
      *
      * @return subMatrix : the sub-matrix
      */
-    public final SymmetricMatrix getSubMatrix(final int inputDimension) {
+    public SymmetricMatrix getSubMatrix(final int inputDimension) {
 
         if (inputDimension > dimension) {
             /* We prefer not throwing exceptions here */
