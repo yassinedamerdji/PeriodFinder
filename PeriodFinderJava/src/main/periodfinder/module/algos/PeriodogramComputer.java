@@ -9,9 +9,6 @@ import java.util.Arrays;
  */
 abstract class PeriodogramComputer extends Thread {
 
-    /** The bad peridogram value. */
-    protected static final double BAD_PERIDOGRAM_VALUE = Double.NaN;
-
     /** The observation dates. */
     protected final double[] observationDates;
 

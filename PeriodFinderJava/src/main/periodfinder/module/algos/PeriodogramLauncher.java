@@ -290,8 +290,8 @@ public abstract class PeriodogramLauncher {
 
         double theSum = 0.;
 
-        for (int index = 0; index < weights.length; index++) {
-            theSum += weights[index];
+        for (double weight : weights) {
+            theSum += weight;
         }
 
         for (int index = 0; index < weights.length; index++) {

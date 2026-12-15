@@ -11,6 +11,12 @@ import periodfinder.module.tools.UsefulFunctions;
  */
 final class SemiKeplerianUnitWeightPeriodogramComputer extends FixedFourierSeriesUnitWeightPeridodogramComputer {
 
+    /** The largest allowed approached eccentricity. */
+    private static final double MAXIMUM_ALLOWED_ECCENTRICITY = 0.95;
+
+    /** The bad peridogram value. */
+    private static final double BAD_PERIDOGRAM_VALUE = Double.NaN;
+
     /** The precomputed track table of cosine and sine of true anomalies. */
     private final PrecomputedTrueAnomalies theKeplerTables;
 
@@ -67,7 +73,7 @@ final class SemiKeplerianUnitWeightPeriodogramComputer extends FixedFourierSerie
 
         final double approachedEccentricity = amplitude1 / amplitude0;
         /* We do not process eccentricities out of range */
-        if (approachedEccentricity >= 1.) {
+        if (approachedEccentricity >= MAXIMUM_ALLOWED_ECCENTRICITY) {
             return BAD_PERIDOGRAM_VALUE;
         }
 

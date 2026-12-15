@@ -81,12 +81,14 @@ abstract class HigherFourierSeriesPeridodogramComputer extends FourierSeriesPeri
 
         if (bestDegreeOfFreedom == degreeOfFreedomVariance) {
 
-            return BAD_PERIDOGRAM_VALUE;
+            // bestSpectrumValue = 0.
+            return 0.;
 
         } else {
 
-            // Because of the F-Test, the F-variable will present discontinuties. We compute
-            // the normalize power instead
+            // Because of the F-Test, the F-variable will present discontinuities. We
+            // compute
+            // the normalized power instead
             // return bestSpectrumValue * ratioOfDoF / (theVariance - bestSpectrumValue);
             return bestSpectrumValue / theVariance;
         }

@@ -50,8 +50,8 @@ public class ObservationStatistics {
 
         double variance = 0.;
 
-        for (int index = 0; index < meanSubtractedObservations.length; index++) {
-            variance += meanSubtractedObservations[index] * meanSubtractedObservations[index];
+        for (double oneObservation : meanSubtractedObservations) {
+            variance += oneObservation * oneObservation;
         }
 
         variance /= meanSubtractedObservations.length;
@@ -152,8 +152,8 @@ public class ObservationStatistics {
 
         double mean = 0.;
 
-        for (int index = 0; index < observations.length; index++) {
-            mean += observations[index];
+        for (double oneObservation : observations) {
+            mean += oneObservation;
         }
 
         mean /= observations.length;
@@ -204,8 +204,8 @@ public class ObservationStatistics {
 
         double mean = 0.;
 
-        for (int index = 0; index < observations.length; index++) {
-            mean += observations[index];
+        for (double oneObservation : observations) {
+            mean += oneObservation;
         }
 
         mean /= observations.length;

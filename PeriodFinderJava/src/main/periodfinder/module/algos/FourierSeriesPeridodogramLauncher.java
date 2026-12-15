@@ -361,12 +361,12 @@ public final class FourierSeriesPeridodogramLauncher extends PeriodogramLauncher
     protected void preprocessRandomNumbers(final double[][] randomGaussianNumbers) {
 
         if (isUnitWeight) {
-            for (int iMC = 0; iMC < randomGaussianNumbers.length; iMC++) {
-                ObservationStatistics.subtractMeanInLine(randomGaussianNumbers[iMC]);
+            for (double[] oneNoiseRealization : randomGaussianNumbers) {
+                ObservationStatistics.subtractMeanInLine(oneNoiseRealization);
             }
         } else {
-            for (int iMC = 0; (iMC < randomGaussianNumbers.length); iMC++) {
-                ObservationStatistics.subtractMeanInLine(weights, randomGaussianNumbers[iMC]);
+            for (double[] oneNoiseRealization : randomGaussianNumbers) {
+                ObservationStatistics.subtractMeanInLine(weights, oneNoiseRealization);
             }
         }
     }
