@@ -53,7 +53,7 @@ public final class AnalysisOfVariancePeriodogramLauncher extends PeriodogramLaun
     public AnalysisOfVariancePeriodogramLauncher(final FrequencyGrid inputFrequencyGrid, final int inputNumberOfBins,
             final double[] dates, final double[] errorBars, final int inputNumberOfThreads) {
 
-        super(inputFrequencyGrid, dates, errorBars, inputNumberOfThreads, false);
+        super(inputFrequencyGrid, dates, errorBars, inputNumberOfThreads, true);
 
         numberOfBins = inputNumberOfBins;
 

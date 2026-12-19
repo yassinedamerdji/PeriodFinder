@@ -113,8 +113,8 @@ final class SemiKeplerianWeightedPeriodogramComputer extends FixedFourierSeriesW
         // covarianceCosY -= meanCos * meanAndVariance.getMean();
         // covarianceSinY -= meanSin * meanAndVariance.getMean();
         final double determinant = varianceCos * varianceSin - covarianceCosSin * covarianceCosSin;
-        final double amplitudeCos = (varianceSin * covarianceCosY - covarianceCosSin * varianceCos) / determinant;
-        final double amplitudeSin = (varianceCos * covarianceSinY - covarianceCosSin * varianceSin) / determinant;
+        final double amplitudeCos = (varianceSin * covarianceCosY - covarianceCosSin * covarianceSinY) / determinant;
+        final double amplitudeSin = (varianceCos * covarianceSinY - covarianceCosSin * covarianceCosY) / determinant;
 
         final double spectrumValue = amplitudeCos * covarianceCosY + amplitudeSin * covarianceSinY;
 

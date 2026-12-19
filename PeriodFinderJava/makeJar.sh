@@ -10,7 +10,7 @@ EXTERNAL_JARS=$EXTERNAL_JARS:../jars/commons-numbers-gamma-1.3.jar
 clear
 rm -rf build
 mkdir build
-javac -Xlint:deprecation -d build -sourcepath src/main -cp $EXTERNAL_JARS `find src/main -name *.java`
+javac -Xlint:deprecation --release 11 -d build -sourcepath src/main -cp $EXTERNAL_JARS `find src/main -name *.java`
 cd build
 cp -r ../src/main/periodfinder .
 jar cvfM ../PeriodFinderJava-1.0.jar periodfinder
