@@ -7,6 +7,8 @@ import periodfinder.module.containers.ObservationStatistics;
  * This is the entry point to the Analysis Of Variance Periodogram, launching
  * the periodogram of ECDF computation.
  *
+ * Schwarzenberg-Czerny 1989MNRAS.241..153S
+ *
  * @author Y. Damerdji
  */
 public final class AnalysisOfVariancePeriodogramLauncher extends PeriodogramLauncher {

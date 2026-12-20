@@ -10,7 +10,7 @@ import java.util.Arrays;
  */
 abstract class AnalysisOfVariancePeriodogramComputer extends PeriodogramComputer {
 
-    /** The number of phases bins */
+    /** The number of phases bins. */
     protected final int numberOfBins;
 
     /** numberOfBins - 1 */

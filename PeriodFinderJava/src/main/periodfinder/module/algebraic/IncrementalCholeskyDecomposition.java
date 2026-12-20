@@ -24,11 +24,11 @@ public final class IncrementalCholeskyDecomposition {
     private final double[] intermediateArray;
 
     /**
-     * The dimension of the matrix
+     * The dimension of the matrix.
      */
     private final int matrixDimensionMinusOne;
 
-    /** The square root of the diagonal used by the Jacobi preconditionning */
+    /** The square root of the diagonal used by the Jacobi preconditionning. */
     private final double[] sqrtOfDiagonal;
 
     /**
@@ -204,7 +204,7 @@ public final class IncrementalCholeskyDecomposition {
     }
 
     /**
-     * Reset the decomposition
+     * Reset the decomposition.
      */
     public void reset() {
         matrixL.reset();

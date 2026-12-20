@@ -2,22 +2,22 @@ package periodfinder.module.algebraic;
 
 /**
  * This class is used to invert symmetric matrix with different subclasses
- * following the size of the matrix
+ * following the size of the matrix.
  *
  * @author Y. Damerdji
  */
 public final class SymmetricMatrix {
 
-    /** the data array */
+    /** the data array. */
     private final double[][] data;
 
-    /** the dimension */
+    /** the dimension. */
     private final int dimension;
 
     /**
-     * Class constructor
+     * Class constructor.
      *
-     * @param inputDimension : the matrix dimension
+     * @param inputDimension : the matrix dimension.
      */
     public SymmetricMatrix(final int inputDimension) {
 
@@ -34,11 +34,11 @@ public final class SymmetricMatrix {
     }
 
     /**
-     * Set an element of the matrix
+     * Set an element of the matrix.
      *
-     * @param indexOfRow    : the index of row
-     * @param indexOfColumn : the index of column
-     * @param theValue      : the value
+     * @param indexOfRow    : the index of row.
+     * @param indexOfColumn : the index of column.
+     * @param theValue      : the value.
      */
     public void add(final int indexOfRow, final int indexOfColumn, final double theValue) {
 
@@ -46,9 +46,9 @@ public final class SymmetricMatrix {
     }
 
     /**
-     * Copy the input matrix here
+     * Copy the input matrix here.
      *
-     * @param anOtherMatrix : the input matrix
+     * @param anOtherMatrix : the input matrix.
      */
     public void copy(final SymmetricMatrix anOtherMatrix) {
 
@@ -56,9 +56,11 @@ public final class SymmetricMatrix {
     }
 
     /**
-     * Copy the input matrix here
+     * Copy the input matrix here.
      *
-     * @param anOtherMatrix : the input matrix
+     * @param anOtherMatrix : the input matrix.
+     * @param indexFirstRow : The index of the first row.
+     * @param indexLastRow  : The index of the last row.
      */
     public void copy(final SymmetricMatrix anOtherMatrix, final int indexFirstRow, final int indexLastRow) {
 
@@ -74,9 +76,9 @@ public final class SymmetricMatrix {
 
     /**
      * We need this method to reconvert the matrix to a square form for eigenvalue
-     * decomposition
+     * decomposition.
      *
-     * @param squareMatrix : the square form of data in realMatrix shape
+     * @param squareMatrix : the square form of data in realMatrix shape.
      */
     public void copyToSquare(final double[][] squareMatrix) {
 
@@ -95,11 +97,11 @@ public final class SymmetricMatrix {
     }
 
     /**
-     * Get an element of the matrix
+     * Get an element of the matrix.
      *
-     * @param indexOfDiagonal : the index of diagonal (row and columns)
+     * @param indexOfDiagonal : the index of diagonal (row and columns).
      *
-     * @return the (indexOfDiagonal,indexOfDiagonal) element of the matrix
+     * @return the (indexOfDiagonal,indexOfDiagonal) element of the matrix.
      */
     public double get(final int indexOfDiagonal) {
 
@@ -107,12 +109,12 @@ public final class SymmetricMatrix {
     }
 
     /**
-     * Get an element of the matrix
+     * Get an element of the matrix.
      *
-     * @param indexOfRow    : the index of row
-     * @param indexOfColumn : the index of column
+     * @param indexOfRow    : the index of row.
+     * @param indexOfColumn : the index of column.
      *
-     * @return the (indexOfRow,indexOfColumn) element of the matrix
+     * @return the (indexOfRow,indexOfColumn) element of the matrix.
      */
     public double get(final int indexOfRow, final int indexOfColumn) {
 
@@ -120,9 +122,9 @@ public final class SymmetricMatrix {
     }
 
     /**
-     * Get the absolute maximum value of the matrix
+     * Get the absolute maximum value of the matrix.
      *
-     * @return the absolute maximum value of the matrix
+     * @return the absolute maximum value of the matrix.
      */
     public double getMaxAbsValue() {
 
@@ -147,12 +149,12 @@ public final class SymmetricMatrix {
     }
 
     /**
-     * Get the sub-matrix
+     * Get the sub-matrix.
      *
      * @param inputDimension : the input dimension. If larger than the current
-     *                       dimension, we log an error and we return a null object
+     *                       dimension, we log an error and we return a null object.
      *
-     * @return subMatrix : the sub-matrix
+     * @return subMatrix : the sub-matrix.
      */
     public SymmetricMatrix getSubMatrix(final int inputDimension) {
 
@@ -172,10 +174,10 @@ public final class SymmetricMatrix {
     }
 
     /**
-     * Multiply this matrix by secondSide
+     * Multiply this matrix by secondSide.
      *
-     * @param secondSide : the array we multiply with *
-     * @param result     : the resulting array
+     * @param secondSide : the array we multiply with.
+     * @param result     : the resulting array.
      */
     public void multiply(final double[] secondSide, final double[] result) {
 
@@ -196,7 +198,7 @@ public final class SymmetricMatrix {
     }
 
     /**
-     * Reset to zeros
+     * Reset to zeros.
      */
     public void reset() {
 
@@ -213,9 +215,9 @@ public final class SymmetricMatrix {
     }
 
     /**
-     * Multiply the whole matrix by a scalar
+     * Multiply the whole matrix by a scalar.
      *
-     * @param theScale : the scale factor
+     * @param theScale : the scale factor.
      */
     public void scale(final double theScale) {
 
@@ -229,10 +231,10 @@ public final class SymmetricMatrix {
     }
 
     /**
-     * Set a diagonal element of the matrix
+     * Set a diagonal element of the matrix.
      *
-     * @param indexOfDiagonal : the index of diagonal (row and columns)
-     * @param theValue        : the value
+     * @param indexOfDiagonal : the index of diagonal (row and columns).
+     * @param theValue        : the value.
      */
     public void set(final int indexOfDiagonal, final double theValue) {
 
@@ -240,11 +242,11 @@ public final class SymmetricMatrix {
     }
 
     /**
-     * Set an element of the matrix
+     * Set an element of the matrix.
      *
-     * @param indexOfRow    : the index of row
-     * @param indexOfColumn : the index of column
-     * @param theValue      : the value
+     * @param indexOfRow    : the index of row.
+     * @param indexOfColumn : the index of column.
+     * @param theValue      : the value.
      */
     public void set(final int indexOfRow, final int indexOfColumn, final double theValue) {
 
@@ -252,9 +254,9 @@ public final class SymmetricMatrix {
     }
 
     /**
-     * Get the dimension of the matrix
+     * Get the dimension of the matrix.
      *
-     * @return dimension : the dimension of the matrix
+     * @return dimension : the dimension of the matrix.
      */
     public int size() {
 

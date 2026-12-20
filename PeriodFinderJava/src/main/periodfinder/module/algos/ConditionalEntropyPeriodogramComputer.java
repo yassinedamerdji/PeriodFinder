@@ -186,7 +186,7 @@ final class ConditionalEntropyPeriodogramComputer extends PeriodogramComputer {
      */
     @Override
     protected void fillObservationStatistics() {
-
+        // Nothing to do here
     }
 
     /**
@@ -194,7 +194,7 @@ final class ConditionalEntropyPeriodogramComputer extends PeriodogramComputer {
      */
     @Override
     protected void fillRandomNumbersStatistics() {
-
+        // Nothing to do here
     }
 
     /**

@@ -10,6 +10,8 @@ import periodfinder.module.kepler.PrecomputedTrueAnomalies;
  * This is the entry point to select and launch the periodogram of ECDF
  * computation.
  *
+ * Damerdji et al. 2027
+ *
  * @author Y. Damerdji
  */
 public final class SemiKeplerianPeriodogramLauncher extends PeriodogramLauncher {
@@ -74,6 +76,7 @@ public final class SemiKeplerianPeriodogramLauncher extends PeriodogramLauncher 
      *                                 cos(phase) and sin(phase). This number
      *                                 indicates the number of loops with optimized
      *                                 sinus and cosinus.
+     * @param inputNumberOfThreads     : The number of threads.
      */
     public SemiKeplerianPeriodogramLauncher(final FrequencyGrid inputFrequencyGrid, final double[] dates,
             final double[] errorBars, final int inputResetCosinSineEvery, final int inputNumberOfThreads) {
@@ -154,7 +157,6 @@ public final class SemiKeplerianPeriodogramLauncher extends PeriodogramLauncher 
      *
      * @param inputFrequencyGrid       : The input grid of trial frequencies.
      * @param dates                    : the observation dates.
-     * @param errorBars                : the observation error bars.
      * @param inputResetCosinSineEvery : We use optimization formula to compute
      *                                 cos(phase) and sin(phase). This number
      *                                 indicates the number of loops with optimized
@@ -172,11 +174,11 @@ public final class SemiKeplerianPeriodogramLauncher extends PeriodogramLauncher 
      *
      * @param inputFrequencyGrid       : The input grid of trial frequencies.
      * @param dates                    : the observation dates.
-     * @param errorBars                : the observation error bars.
      * @param inputResetCosinSineEvery : We use optimization formula to compute
      *                                 cos(phase) and sin(phase). This number
      *                                 indicates the number of loops with optimized
      *                                 sinus and cosinus.
+     * @param inputNumberOfThreads     : The number of threads.
      */
     public SemiKeplerianPeriodogramLauncher(final FrequencyGrid inputFrequencyGrid, final double[] dates,
             final int inputResetCosinSineEvery, final int inputNumberOfThreads) {
@@ -189,7 +191,6 @@ public final class SemiKeplerianPeriodogramLauncher extends PeriodogramLauncher 
      *
      * @param inputFrequencyGrid            : The input grid of trial frequencies.
      * @param dates                         : the observation dates.
-     * @param errorBars                     : the observation error bars.
      * @param inputPrecomputedTrueAnomalies : The track table of cosine and sine of
      *                                      true anomalies.
      */
@@ -205,7 +206,6 @@ public final class SemiKeplerianPeriodogramLauncher extends PeriodogramLauncher 
      *
      * @param inputFrequencyGrid            : The input grid of trial frequencies.
      * @param dates                         : the observation dates.
-     * @param errorBars                     : the observation error bars.
      * @param inputPrecomputedTrueAnomalies : The track table of cosine and sine of
      *                                      true anomalies.
      * @param inputResetCosinSineEvery      : We use optimization formula to compute
@@ -225,7 +225,6 @@ public final class SemiKeplerianPeriodogramLauncher extends PeriodogramLauncher 
      *
      * @param inputFrequencyGrid            : The input grid of trial frequencies.
      * @param dates                         : the observation dates.
-     * @param inputErrorBars                : the observation error bars.
      * @param inputPrecomputedTrueAnomalies : The track table of cosine and sine of
      *                                      true anomalies.
      * @param inputResetCosinSineEvery      : We use optimization formula to compute

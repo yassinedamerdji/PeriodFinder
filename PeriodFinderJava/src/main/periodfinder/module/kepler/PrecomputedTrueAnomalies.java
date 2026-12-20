@@ -48,7 +48,7 @@ public class PrecomputedTrueAnomalies {
      * nearest neighbor.
      *
      * @param observationDate        : The observation date.
-     * @param thePeriod              : The period.
+     * @param theFrequency           : The frequency.
      * @param theTimeOfPeriastron    : The time of periastron.
      * @param theEccentricity        : The eccentricity.
      * @param theTrigonometricNumber : The container for cosinus and sinus true

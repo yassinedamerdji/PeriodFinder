@@ -25,12 +25,11 @@ public final class FrequencyGrid {
     private final int numberOfTrialFrequencies;
 
     /**
-     * Class constructor
+     * Class constructor. The step frequency = (1 / N * Total time span). The lowest
+     * frequency = 1 / Total time span.
      *
-     * @param inputDates
-     * @param inputLowestFrequencyFactor
-     * @param inputStepFrequencyFactor
-     * @param inputHighestFrequency
+     * @param inputDates            : The observation dates.
+     * @param inputHighestFrequency : The highest frequency.
      */
     public FrequencyGrid(final double[] inputDates, final double inputHighestFrequency) {
 
@@ -70,12 +69,13 @@ public final class FrequencyGrid {
     }
 
     /**
-     * Class constructor
+     * Class constructor. The step frequency = (1 / N * Total time span).
      *
-     * @param inputDates
-     * @param inputLowestFrequencyFactor
-     * @param inputStepFrequencyFactor
-     * @param inputHighestFrequency
+     * @param inputDates                 : The observation dates.
+     * @param inputLowestFrequencyFactor : The lowest frequency = (1 /
+     *                                   inputLowestFrequencyFactor * Total time
+     *                                   span).
+     * @param inputHighestFrequency      : The highest frequency.
      */
     public FrequencyGrid(final double[] inputDates, final double inputLowestFrequencyFactor,
             final double inputHighestFrequency) {
@@ -84,15 +84,19 @@ public final class FrequencyGrid {
     }
 
     /**
-     * Class constructor
+     * Class constructor.
      *
-     * @param inputDates
-     * @param inputLowestFrequencyFactor
-     * @param inputStepFrequencyFactor
-     * @param inputHighestFrequency
+     * @param inputDates                 : The observation dates.
+     * @param inputLowestFrequencyFactor : The lowest frequency = (1 /
+     *                                   inputLowestFrequencyFactor * Total time
+     *                                   span).
+     * @param inputStepFrequencyFactor   : The step frequency = (1 /
+     *                                   inputStepFrequencyFactor * Total time
+     *                                   span).
+     * @param inputHighestFrequency      : The highest frequency.
      */
     public FrequencyGrid(final double[] inputDates, final double inputLowestFrequencyFactor,
-            final double inputHighestFrequency, final double inputFrequencyStepFactor) {
+            final double inputHighestFrequency, final double inputStepFrequencyFactor) {
 
         /* Copy dates and sort them */
         final double[] deltaDates = new double[inputDates.length];
@@ -102,7 +106,7 @@ public final class FrequencyGrid {
         /* The total time span and the lowest frequency */
         totalTimeSpan = deltaDates[inputDates.length - 1] - deltaDates[0];
         lowestFrequency = 1. / (inputLowestFrequencyFactor * totalTimeSpan);
-        stepOfFrequency = 1. / (inputFrequencyStepFactor * totalTimeSpan);
+        stepOfFrequency = 1. / (inputStepFrequencyFactor * totalTimeSpan);
 
         double previousValue = deltaDates[0];
 
@@ -184,9 +188,9 @@ public final class FrequencyGrid {
     }
 
     /**
-     * Get the trial frequencies
+     * Get the trial frequencies.
      *
-     * @return frequencies : the trial frequencies
+     * @return frequencies : the trial frequencies.
      */
     public double[] getTrialFrequencies() {
 

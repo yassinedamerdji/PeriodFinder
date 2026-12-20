@@ -7,6 +7,8 @@ import periodfinder.module.containers.ObservationStatistics;
  * This is the entry point to the Conditional Entropy Periodogram, launching the
  * periodogram of ECDF computation.
  *
+ * Graham 2013MNRAS.434.3423G.
+ *
  * @author Y. Damerdji
  */
 public final class ConditionalEntropyPeriodogramLauncher extends PeriodogramLauncher {

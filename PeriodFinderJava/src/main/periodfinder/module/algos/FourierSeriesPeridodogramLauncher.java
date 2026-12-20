@@ -7,6 +7,9 @@ import periodfinder.module.containers.ObservationStatistics;
  * This is the entry point to select and launch the periodogram of ECDF
  * computation.
  *
+ * Heck, A.; Manfroid, J.; Mersch, G., 1985, A&AS, 59, 63. Reinvented by
+ * Zechmeister and Kurster 2009.
+ *
  * @author Y. Damerdji
  */
 public final class FourierSeriesPeridodogramLauncher extends PeriodogramLauncher {
@@ -24,8 +27,9 @@ public final class FourierSeriesPeridodogramLauncher extends PeriodogramLauncher
     private final FourierSeriesType theSeriesType;
 
     /**
-     * The class constructor
+     * The class constructor.
      *
+     * @param theType                  : The type of Fourier series expansion.
      * @param inputFrequencyGrid       : The input grid of trial frequencies.
      * @param dates                    : the observation dates.
      * @param inputFourierSeriesLength : The length of the Fourier series
@@ -40,6 +44,7 @@ public final class FourierSeriesPeridodogramLauncher extends PeriodogramLauncher
     /**
      * The class constructor
      *
+     * @param theType                  : The type of Fourier series expansion.
      * @param inputFrequencyGrid       : The input grid of trial frequencies.
      * @param dates                    : the observation dates.
      * @param errorBars                : the observation error bars.
@@ -55,6 +60,7 @@ public final class FourierSeriesPeridodogramLauncher extends PeriodogramLauncher
     /**
      * The class constructor
      *
+     * @param theType                  : The type of Fourier series expansion.
      * @param inputFrequencyGrid       : The input grid of trial frequencies.
      * @param dates                    : the observation dates.
      * @param errorBars                : the observation error bars.
@@ -75,6 +81,7 @@ public final class FourierSeriesPeridodogramLauncher extends PeriodogramLauncher
     /**
      * The class constructor
      *
+     * @param theType                  : The type of Fourier series expansion.
      * @param inputFrequencyGrid       : The input grid of trial frequencies.
      * @param dates                    : the observation dates.
      * @param inputErrorBars           : the observation error bars.
@@ -124,6 +131,7 @@ public final class FourierSeriesPeridodogramLauncher extends PeriodogramLauncher
     /**
      * The class constructor
      *
+     * @param theType                  : The type of Fourier series expansion.
      * @param inputFrequencyGrid       : The input grid of trial frequencies.
      * @param dates                    : the observation dates.
      * @param errorBars                : the observation error bars.
@@ -143,6 +151,7 @@ public final class FourierSeriesPeridodogramLauncher extends PeriodogramLauncher
     /**
      * The class constructor
      *
+     * @param theType                  : The type of Fourier series expansion.
      * @param inputFrequencyGrid       : The input grid of trial frequencies.
      * @param dates                    : the observation dates.
      * @param inputErrorBars           : the observation error bars.
@@ -260,7 +269,7 @@ public final class FourierSeriesPeridodogramLauncher extends PeriodogramLauncher
         }
     }
 
-    /** Allocate the threads */
+    /** Allocate the threads. */
     private void allocateThreadsWeighted() {
 
         int indexStartFrequency = 0;

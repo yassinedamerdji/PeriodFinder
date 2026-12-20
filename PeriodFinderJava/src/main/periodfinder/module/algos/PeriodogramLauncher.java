@@ -58,8 +58,11 @@ public abstract class PeriodogramLauncher {
      * The class constructor.
      *
      * @param theFrequencyGrid     : The grid of trial frequencies.
+     * @param inputDates           : The observation dates.
      * @param inputErrorBars       : The observation error bars.
      * @param inputNumberOfThreads : The number of threads.
+     * @param normalizeWeights     : True if we have to normalize weights, false
+     *                             otherwise
      */
     public PeriodogramLauncher(final FrequencyGrid theFrequencyGrid, final double[] inputDates,
             final double[] inputErrorBars, final int inputNumberOfThreads, final boolean normalizeWeights) {
@@ -69,7 +72,6 @@ public abstract class PeriodogramLauncher {
             numberOfThreads = 1;
         } else {
             numberOfThreads = inputNumberOfThreads;
-            // System.out.println("Process with " + numberOfThreads + " threads");
         }
 
         observationDates = inputDates;
@@ -94,7 +96,7 @@ public abstract class PeriodogramLauncher {
      * The class constructor.
      *
      * @param theFrequencyGrid     : The grid of trial frequencies.
-     * @param inputErrorBars       : The observation error bars.
+     * @param inputDates           : The observation dates.
      * @param inputNumberOfThreads : The number of threads.
      */
     public PeriodogramLauncher(final FrequencyGrid theFrequencyGrid, final double[] inputDates,
@@ -388,16 +390,16 @@ public abstract class PeriodogramLauncher {
     /**
      * Compute the normalized weights
      *
-     * @param theErrors : the error bars
+     * @param inputErrorBars : the error bars
      *
      * @return the normalized weights
      */
-    private double[] makeWeights(final double[] errorBars) {
+    private double[] makeWeights(final double[] inputErrorBars) {
 
-        final double[] theWeights = new double[errorBars.length];
+        final double[] theWeights = new double[inputErrorBars.length];
 
-        for (int index = 0; index < errorBars.length; index++) {
-            theWeights[index] = 1. / (errorBars[index] * errorBars[index]);
+        for (int index = 0; index < inputErrorBars.length; index++) {
+            theWeights[index] = 1. / (inputErrorBars[index] * inputErrorBars[index]);
         }
 
         return theWeights;

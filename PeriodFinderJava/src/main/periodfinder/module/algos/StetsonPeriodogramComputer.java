@@ -6,8 +6,9 @@ import periodfinder.module.containers.ObservationStatistics;
 import periodfinder.module.tools.UsefulFunctions;
 
 /**
- * This class implements the least square periodogram following: Lafler & Kinman
- * 1965ApJS...11..216L.
+ * This class implements the least square periodogram following:
+ *
+ * Stetson 1996.
  *
  * @author Y. Damerdji
  */
@@ -249,7 +250,6 @@ abstract class StetsonPeriodogramComputer extends PeriodogramComputer {
             final double theDistanceNormalized = computeNoisePeriodogramValue(iMC);
 
             if (theECDF[iMC] > theDistanceNormalized) {
-                // System.out.println(allCPUsHighestPeaks[indexOfCPU][0]);
                 theECDF[iMC] = theDistanceNormalized;
             }
         }

@@ -6,6 +6,8 @@ import periodfinder.module.containers.FrequencyGrid;
  * This is the entry point to select and launch the periodogram of ECDF
  * computation.
  *
+ * Stetson 1996.
+ *
  * @author Y. Damerdji
  */
 public final class StetsonPeriodogramLauncher extends PeriodogramLauncher {
