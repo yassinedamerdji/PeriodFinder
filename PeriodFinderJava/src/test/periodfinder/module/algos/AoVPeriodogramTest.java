@@ -146,7 +146,7 @@ public class AoVPeriodogramTest {
         final double[] peridogram4 = theLauncherAoV4.computePeriodogram(observations);
         assertEquals(peridogram4.length, trialFrequencies.length);
 
-        /* Compare the two peridogram */
+        /* Compare the two periodogram */
         for (int index = 0; index < trialFrequencies.length; index++) {
             assertEquals(peridogram1[index], peridogram2[index], EPSILON);
             assertEquals(peridogram1[index], peridogram3[index], EPSILON);

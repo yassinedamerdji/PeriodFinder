@@ -1,5 +1,9 @@
 package periodfinder.module.algos;
 
+import java.util.Arrays;
+
+import periodfinder.module.tools.UsefulFunctions;
+
 /**
  * This class implements the Analysis of Variance periodogram following:
  * Schwarzenberg-Czerny 1989MNRAS.241..153S. This is a subclass in which we
@@ -61,5 +65,28 @@ final class AnalysisOfVarianceWeightedPeriodogramComputer extends AnalysisOfVari
     protected double computeObservationPeriodogramValue() {
 
         return computePeriodogramValueWeighted(weights, theObservations);
+    }
+
+    /**
+     * Fill the index of bins.
+     */
+    @Override
+    protected void fillIndexOfBins() {
+
+        /* Reset to zero */
+        Arrays.fill(sumOfWeightsPerBin, 0.);
+
+        for (int iMes = 0; iMes < numberOfObservations; iMes++) {
+
+            final double phase = UsefulFunctions.computeFloatingPart(observationDates[iMes] * currentFrequency);
+            int iBin = (int) (phase * numberOfBins);
+
+            if (iBin == numberOfBins) {
+                iBin = numberOfBinsMinusOne;
+            }
+
+            indexOfPhaseBins[iMes] = iBin;
+            sumOfWeightsPerBin[iBin] += weights[iMes];
+        }
     }
 }

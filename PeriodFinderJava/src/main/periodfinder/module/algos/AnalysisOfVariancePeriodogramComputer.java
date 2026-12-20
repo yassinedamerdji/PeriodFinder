@@ -2,8 +2,6 @@ package periodfinder.module.algos;
 
 import java.util.Arrays;
 
-import periodfinder.module.tools.UsefulFunctions;
-
 /**
  * This class implements the Analysis of Variance periodogram following:
  * Schwarzenberg-Czerny 1989MNRAS.241..153S.
@@ -13,19 +11,19 @@ import periodfinder.module.tools.UsefulFunctions;
 abstract class AnalysisOfVariancePeriodogramComputer extends PeriodogramComputer {
 
     /** The number of phases bins */
-    private final int numberOfBins;
+    protected final int numberOfBins;
 
     /** numberOfBins - 1 */
-    private final int numberOfBinsMinusOne;
+    protected final int numberOfBinsMinusOne;
 
     /** numberOfObservations - numberOfBins */
     private final int nMinusNumberOfBins;
 
     /** The index of phase bins */
-    private final int[] indexOfPhaseBins;
+    protected final int[] indexOfPhaseBins;
 
     /** The sum of weights per bin */
-    private final double[] sumOfWeightsPerBin;
+    protected final double[] sumOfWeightsPerBin;
 
     /** The mean of observations in every bin */
     private final double[] meanOfObservationsInBin;
@@ -158,24 +156,7 @@ abstract class AnalysisOfVariancePeriodogramComputer extends PeriodogramComputer
     /**
      * Fill the index of bins.
      */
-    private void fillIndexOfBins() {
-
-        /* Reset to zero */
-        Arrays.fill(sumOfWeightsPerBin, 0.);
-
-        for (int iMes = 0; iMes < numberOfObservations; iMes++) {
-
-            final double phase = UsefulFunctions.computeFloatingPart(observationDates[iMes] * currentFrequency);
-            int iBin = (int) (phase * numberOfBins);
-
-            if (iBin == numberOfBins) {
-                iBin = numberOfBinsMinusOne;
-            }
-
-            indexOfPhaseBins[iMes] = iBin;
-            sumOfWeightsPerBin[iBin] += 1;
-        }
-    }
+    protected abstract void fillIndexOfBins();
 
     /**
      * Fill the statistics related to the observations
