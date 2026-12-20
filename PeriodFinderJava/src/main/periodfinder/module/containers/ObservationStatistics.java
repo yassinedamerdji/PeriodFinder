@@ -11,9 +11,11 @@ import java.util.Arrays;
 public final class ObservationStatistics {
 
     /**
-     * The class constructor.
+     * Compute the 90% inter quantile distance.
      *
      * @param observations : the observations.
+     *
+     * @return the 90% inter quantile distance.
      */
     public static double computeQ90(final double[] observations) {
 
@@ -41,10 +43,11 @@ public final class ObservationStatistics {
     }
 
     /**
-     * The class constructor.
+     * Compute the variance of a mean subtracted array (= sum of squares).
      *
-     * @param weights      : The observation weights.
-     * @param observations : the observations.
+     * @param meanSubtractedObservations : the mean subtracted array.
+     *
+     * @return variance : the variance.
      */
     public static double computeVariance(final double[] meanSubtractedObservations) {
 
@@ -60,10 +63,12 @@ public final class ObservationStatistics {
     }
 
     /**
-     * The class constructor.
+     * Compute the variance of a mean subtracted array (= weighted sum of squares).
      *
-     * @param weights      : The observation weights.
-     * @param observations : the observations.
+     * @param normalizedWeights          : The statistical weights.
+     * @param meanSubtractedObservations : the mean subtracted array.
+     *
+     * @return variance : the variance.
      */
     public static double computeVariance(final double[] normalizedWeights, final double[] meanSubtractedObservations) {
 
@@ -78,10 +83,12 @@ public final class ObservationStatistics {
     }
 
     /**
-     * The class constructor.
+     * Standardize the input array to [0,1] : subtract the minimum and divide by the
+     * range.
      *
-     * @param weights      : The observation weights.
      * @param observations : the observations.
+     *
+     * @return standirdizeObservations : the standardized observations.
      */
     public static double[] standardize(final double[] observations) {
 
@@ -112,10 +119,11 @@ public final class ObservationStatistics {
     }
 
     /**
-     * The class constructor.
+     * Standardize in place the input array to [0,1] : subtract the minimum and
+     * divide by the range.
      *
-     * @param weights      : The observation weights.
      * @param observations : the observations.
+     *
      */
     public static void standardizeInLine(final double[] observations) {
 
@@ -143,10 +151,11 @@ public final class ObservationStatistics {
     }
 
     /**
-     * The class constructor.
+     * Subtract the mean of the input array.
      *
-     * @param weights      : The observation weights.
      * @param observations : the observations.
+     *
+     * @return the mean subtracted observations.
      */
     public static double[] subtractMean(final double[] observations) {
 
@@ -161,6 +170,14 @@ public final class ObservationStatistics {
         return subtractMean(observations, mean);
     }
 
+    /**
+     * Subtract the mean of the input array.
+     *
+     * @param observations : the observations.
+     * @param theMean      : the mean of the observations.
+     *
+     * @return meanSubtractedObservations : the mean subtracted observations.
+     */
     private static double[] subtractMean(final double[] observations, final double theMean) {
 
         final double[] meanSubtractedObservations = new double[observations.length];
@@ -173,10 +190,12 @@ public final class ObservationStatistics {
     }
 
     /**
-     * The class constructor.
+     * Subtract the mean of the input array.
      *
-     * @param weights      : The observation weights.
+     * @param weights      : the statistical weights.
      * @param observations : the observations.
+     *
+     * @return the mean subtracted observations.
      */
     public static double[] subtractMean(final double[] weights, final double[] observations) {
 
@@ -195,9 +214,8 @@ public final class ObservationStatistics {
     }
 
     /**
-     * The class constructor.
+     * Subtract in place the mean of the input array.
      *
-     * @param weights      : The observation weights.
      * @param observations : the observations.
      */
     public static void subtractMeanInLine(final double[] observations) {
@@ -214,10 +232,10 @@ public final class ObservationStatistics {
     }
 
     /**
-     * Subtract the mean inline
+     * Subtract in place the mean of the input array.
      *
      * @param observations : the observations.
-     * @param theMean      : The mean of the observations.
+     * @param theMean      : the mean of the observations.
      */
     private static void subtractMeanInLine(final double[] observations, final double theMean) {
 
@@ -227,9 +245,9 @@ public final class ObservationStatistics {
     }
 
     /**
-     * The class constructor.
+     * Subtract in place the mean of the input array.
      *
-     * @param weights      : The observation weights.
+     * @param weights      : the statistical weights.
      * @param observations : the observations.
      */
     public static void subtractMeanInLine(final double[] weights, final double[] observations) {

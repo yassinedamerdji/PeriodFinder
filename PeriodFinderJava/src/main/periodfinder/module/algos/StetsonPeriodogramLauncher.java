@@ -28,6 +28,7 @@ public final class StetsonPeriodogramLauncher extends PeriodogramLauncher {
      *
      * @param inputFrequencyGrid : The input grid of trial frequencies. *
      * @param dates              : the observation dates.
+     * @param inputErrorBars     : the error bars.
      */
     public StetsonPeriodogramLauncher(final FrequencyGrid inputFrequencyGrid, final double[] dates,
             final double[] inputErrorBars) {
@@ -40,6 +41,7 @@ public final class StetsonPeriodogramLauncher extends PeriodogramLauncher {
      *
      * @param inputFrequencyGrid   : The input grid of trial frequencies.
      * @param dates                : the observation dates.
+     * @param inputErrorBars       : the error bars.
      * @param inputNumberOfThreads : the number of threads.
      */
     public StetsonPeriodogramLauncher(final FrequencyGrid inputFrequencyGrid, final double[] dates,
@@ -138,6 +140,8 @@ public final class StetsonPeriodogramLauncher extends PeriodogramLauncher {
      * Prepare the observations to the periodogram computation.
      *
      * @param inputObservations : the input observations.
+     *
+     * @param inputObservations : Nothing to do here.
      */
     @Override
     protected double[] preprocessObservations(final double[] inputObservations) {

@@ -132,10 +132,9 @@ public final class FourierSeriesPeridodogramLauncher extends PeriodogramLauncher
      * The class constructor
      *
      * @param theType                  : The type of Fourier series expansion.
+     * @param inputFourierSeriesLength : The length of the Fourier series.
      * @param inputFrequencyGrid       : The input grid of trial frequencies.
      * @param dates                    : the observation dates.
-     * @param errorBars                : the observation error bars.
-     * @param inputFourierSeriesLength : The length of the Fourier series
      * @param inputResetCosinSineEvery : We use optimization formula to compute
      *                                 cos(phase) and sin(phase). This number
      *                                 indicates the number of loops with optimized
@@ -152,10 +151,9 @@ public final class FourierSeriesPeridodogramLauncher extends PeriodogramLauncher
      * The class constructor
      *
      * @param theType                  : The type of Fourier series expansion.
+     * @param inputFourierSeriesLength : The length of the Fourier series.
      * @param inputFrequencyGrid       : The input grid of trial frequencies.
      * @param dates                    : the observation dates.
-     * @param inputErrorBars           : the observation error bars.
-     * @param inputFourierSeriesLength : The length of the Fourier series
      * @param inputResetCosinSineEvery : We use optimization formula to compute
      *                                 cos(phase) and sin(phase). This number
      *                                 indicates the number of loops with optimized
