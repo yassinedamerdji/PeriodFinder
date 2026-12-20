@@ -318,7 +318,7 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
     /**
      * Intialize the cos(deltaPhases), sin(deltaPhases)
      */
-    private final void computeTrigonometricSteps() {
+    private void computeTrigonometricSteps() {
 
         for (int index = 0; index < numberOfObservations; index++) {
 

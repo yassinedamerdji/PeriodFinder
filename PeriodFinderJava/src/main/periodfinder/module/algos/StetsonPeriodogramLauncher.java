@@ -150,5 +150,6 @@ public final class StetsonPeriodogramLauncher extends PeriodogramLauncher {
      */
     @Override
     protected void preprocessRandomNumbers(final double[][] randomGaussianNumbers) {
+        // Nothing to do
     }
 }

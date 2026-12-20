@@ -163,7 +163,7 @@ abstract class AnalysisOfVariancePeriodogramComputer extends PeriodogramComputer
      */
     @Override
     protected void fillObservationStatistics() {
-
+        // Nothing to do here
     }
 
     /**
@@ -171,7 +171,7 @@ abstract class AnalysisOfVariancePeriodogramComputer extends PeriodogramComputer
      */
     @Override
     protected void fillRandomNumbersStatistics() {
-
+        // Nothing to do here
     }
 
     /**

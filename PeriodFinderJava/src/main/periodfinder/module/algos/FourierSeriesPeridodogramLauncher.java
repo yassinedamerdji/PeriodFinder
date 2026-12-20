@@ -201,7 +201,7 @@ public final class FourierSeriesPeridodogramLauncher extends PeriodogramLauncher
     }
 
     /** Allocate the threads */
-    private final void allocateThreadsUnitWeight() {
+    private void allocateThreadsUnitWeight() {
 
         int indexStartFrequency = 0;
 
@@ -261,7 +261,7 @@ public final class FourierSeriesPeridodogramLauncher extends PeriodogramLauncher
     }
 
     /** Allocate the threads */
-    private final void allocateThreadsWeighted() {
+    private void allocateThreadsWeighted() {
 
         int indexStartFrequency = 0;
 
@@ -361,11 +361,11 @@ public final class FourierSeriesPeridodogramLauncher extends PeriodogramLauncher
     protected void preprocessRandomNumbers(final double[][] randomGaussianNumbers) {
 
         if (isUnitWeight) {
-            for (double[] oneNoiseRealization : randomGaussianNumbers) {
+            for (final double[] oneNoiseRealization : randomGaussianNumbers) {
                 ObservationStatistics.subtractMeanInLine(oneNoiseRealization);
             }
         } else {
-            for (double[] oneNoiseRealization : randomGaussianNumbers) {
+            for (final double[] oneNoiseRealization : randomGaussianNumbers) {
                 ObservationStatistics.subtractMeanInLine(weights, oneNoiseRealization);
             }
         }

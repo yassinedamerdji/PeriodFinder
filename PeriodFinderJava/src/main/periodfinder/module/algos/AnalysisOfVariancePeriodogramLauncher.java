@@ -176,11 +176,11 @@ public final class AnalysisOfVariancePeriodogramLauncher extends PeriodogramLaun
     protected void preprocessRandomNumbers(final double[][] randomGaussianNumbers) {
 
         if (isUnitWeight) {
-            for (double[] oneNoiseRealization : randomGaussianNumbers) {
+            for (final double[] oneNoiseRealization : randomGaussianNumbers) {
                 ObservationStatistics.subtractMeanInLine(oneNoiseRealization);
             }
         } else {
-            for (double[] oneNoiseRealization : randomGaussianNumbers) {
+            for (final double[] oneNoiseRealization : randomGaussianNumbers) {
                 ObservationStatistics.subtractMeanInLine(weights, oneNoiseRealization);
             }
         }

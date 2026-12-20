@@ -14,6 +14,7 @@ import periodfinder.module.tools.UsefulFunctions;
  */
 final class AnalysisOfVarianceWeightedPeriodogramComputer extends AnalysisOfVariancePeriodogramComputer {
 
+    /** The statistical weights. */
     private final double[] weights;
 
     /**

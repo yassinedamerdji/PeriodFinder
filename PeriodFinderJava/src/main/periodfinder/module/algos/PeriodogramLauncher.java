@@ -290,7 +290,7 @@ public abstract class PeriodogramLauncher {
 
         double theSum = 0.;
 
-        for (double weight : weights) {
+        for (final double weight : weights) {
             theSum += weight;
         }
 

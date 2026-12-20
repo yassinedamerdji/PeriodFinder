@@ -8,7 +8,7 @@ import java.util.Arrays;
  * @author Y. Damerdji
  *
  */
-public class ObservationStatistics {
+public final class ObservationStatistics {
 
     /**
      * The class constructor.
@@ -50,7 +50,7 @@ public class ObservationStatistics {
 
         double variance = 0.;
 
-        for (double oneObservation : meanSubtractedObservations) {
+        for (final double oneObservation : meanSubtractedObservations) {
             variance += oneObservation * oneObservation;
         }
 
@@ -152,7 +152,7 @@ public class ObservationStatistics {
 
         double mean = 0.;
 
-        for (double oneObservation : observations) {
+        for (final double oneObservation : observations) {
             mean += oneObservation;
         }
 
@@ -204,7 +204,7 @@ public class ObservationStatistics {
 
         double mean = 0.;
 
-        for (double oneObservation : observations) {
+        for (final double oneObservation : observations) {
             mean += oneObservation;
         }
 

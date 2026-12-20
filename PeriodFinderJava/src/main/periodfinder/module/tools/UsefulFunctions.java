@@ -57,7 +57,7 @@ public final class UsefulFunctions {
      **/
     public static double computeGCD(final double x, final double y) {
 
-        if ((x <= 0.) || (y <= 0.)) {
+        if (x <= 0. || y <= 0.) {
             return Double.NaN;
         }
 

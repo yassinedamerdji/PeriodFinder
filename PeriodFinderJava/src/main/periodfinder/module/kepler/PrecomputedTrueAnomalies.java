@@ -55,7 +55,7 @@ public class PrecomputedTrueAnomalies {
      *                               anomalies.
      */
     public final void computeCosinAndSinusTrueAnomaly(final double observationDate, final double theFrequency,
-            double theTimeOfPeriastron, final double theEccentricity,
+            final double theTimeOfPeriastron, final double theEccentricity,
             final TrigonometricNumber theTrigonometricNumber) {
 
         final double deltaDate = observationDate - theTimeOfPeriastron;
@@ -85,7 +85,7 @@ public class PrecomputedTrueAnomalies {
      *
      * @return eccentricAnomaly : the eccentric anomaly.
      */
-    private final double mean2EccentricAnomaly(final double meanAnomaly, final double eccentricity) {
+    private double mean2EccentricAnomaly(final double meanAnomaly, final double eccentricity) {
 
         final double deltaAnomalyLimit = 2.e-14;
         double tempEccentricAnomaly = meanAnomaly + (eccentricity * Math.sin(meanAnomaly))

@@ -51,7 +51,7 @@ final class LowerFourierSeriesUnitWeightPeridodogramComputer extends LowerFourie
      * @param frequency : the input frequency
      */
     @Override
-    protected final void computeTrigonometricNumbers(final double frequency) {
+    protected void computeTrigonometricNumbers(final double frequency) {
 
         computeTrigonometricNumbersUnitWeight(frequency);
     }
@@ -63,7 +63,7 @@ final class LowerFourierSeriesUnitWeightPeridodogramComputer extends LowerFourie
      * @param iHarEnd   : the index of last the harmonic to consider.
      */
     @Override
-    protected final boolean fillAndDecomposeCurvatureMatrix(final int iHarStart, final int iHarEnd) {
+    protected boolean fillAndDecomposeCurvatureMatrix(final int iHarStart, final int iHarEnd) {
 
         return fillAndDecomposeCurvatureMatrixUnitWeight(iHarStart, iHarEnd);
     }
@@ -75,7 +75,7 @@ final class LowerFourierSeriesUnitWeightPeridodogramComputer extends LowerFourie
      * @param iHarEnd   : the index of last the harmonic to consider.
      */
     @Override
-    protected final void fillJacobianMatrix(final int iHarStart, final int iHarEnd) {
+    protected void fillJacobianMatrix(final int iHarStart, final int iHarEnd) {
 
         fillJacobianMatrixUnitWeight(iHarStart, iHarEnd);
     }
@@ -108,7 +108,7 @@ final class LowerFourierSeriesUnitWeightPeridodogramComputer extends LowerFourie
      * cos(b) - sin(a) sin(b) sin(a + b) = sin(a) cos(b) + cos(a) sin(b)
      */
     @Override
-    protected final void updateTrigonometricNumbers() {
+    protected void updateTrigonometricNumbers() {
 
         updateTrigonometricNumbersUnitWeight();
     }
