@@ -21,10 +21,16 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
     protected static final double PROBABILITY_THRESHOLD = Erf.value(3. / Math.sqrt(2.));
 
     /** The index of cosine */
-    private static final int INDEX_COS1 = 0;
+    protected static final int INDEX_COS1 = 0;
 
     /** The index of sine */
-    private static final int INDEX_SIN1 = 1;
+    protected static final int INDEX_SIN1 = 1;
+
+    /** The index of cosine2 */
+    protected static final int INDEX_COS2 = 2;
+
+    /** The index of sine2 */
+    protected static final int INDEX_SIN2 = 3;
 
     /**
      * Compute the covariance of two arrays.
@@ -479,6 +485,13 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
         }
     }
 
+    /**
+     * Finalize the periodogram computation.
+     *
+     * @param iRowEnd : the last row.
+     *
+     * @return spectrumValue : the periodogram value
+     */
     protected final double finalizePeridogramComputation(final int iRowEnd) {
 
         double spectrumValue = 0.;
@@ -490,21 +503,16 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
         return spectrumValue;
     }
 
-    public double getAmplitude(final int indexOfFrequency) {
+    /**
+     * Get a coefficient.
+     *
+     * @param indexOfCoef : the index of the wanted coefficient.
+     *
+     * @return the coefficient.
+     */
+    protected final double getCoefficient(final int indexOfCoef) {
 
-        final int indexCos = 2 * indexOfFrequency;
-        final int indexSin = indexCos + 1;
-
-        return Math.sqrt(fitCoefficients[indexCos] * fitCoefficients[indexCos]
-                + fitCoefficients[indexSin] * fitCoefficients[indexSin]);
-    }
-
-    public double getPhase(final int indexOfFrequency) {
-
-        final int indexCos = 2 * indexOfFrequency;
-        final int indexSin = indexCos + 1;
-
-        return Math.atan2(-fitCoefficients[indexSin], fitCoefficients[indexCos]);
+        return fitCoefficients[indexOfCoef];
     }
 
     private void incrementTrigonometry(final int iMes) {

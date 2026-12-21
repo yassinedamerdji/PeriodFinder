@@ -68,19 +68,25 @@ final class SemiKeplerianWeightedPeriodogramComputer extends FixedFourierSeriesW
 
         super.computePeriodogramValue(meanSubtractedObservations, theVariance);
 
-        final double amplitude0 = getAmplitude(0);
-        final double amplitude1 = getAmplitude(1);
+        final double a1 = getCoefficient(INDEX_COS1);
+        final double b1 = getCoefficient(INDEX_SIN1);
+        final double a2 = getCoefficient(INDEX_COS2);
+        final double b2 = getCoefficient(INDEX_SIN2);
 
-        final double approachedEccentricity = amplitude1 / amplitude0;
+        /* The ratio of amplitudes */
+        final double approachedEccentricity = Math.sqrt((a2 * a2 + b2 * b2) / (a1 * a1 + b1 * b1));
         /* We do not process eccentricities out of range */
         if (approachedEccentricity >= MAXIMUM_ALLOWED_ECCENTRICITY) {
             return BAD_PERIDOGRAM_VALUE;
         }
 
-        final double phase0 = getPhase(0);
-        final double phase1 = getPhase(1);
+        /*
+         * The phase difference : Math.atan2(-b1, a1) - Math.atan2(-b2, a2) =
+         * Math.atan2(b2 * a1 - b1 * a2, a1 * a2 + b1 * b2)
+         */
+        final double deltaPhase = Math.atan2(b2 * a1 - b1 * a2, a1 * a2 + b1 * b2);
 
-        final double approachedTimeOfPeriastron = (phase0 - phase1) / UsefulFunctions.TWO_PI / currentFrequency;
+        final double approachedTimeOfPeriastron = deltaPhase / UsefulFunctions.TWO_PI / currentFrequency;
 
         double meanCos = 0.;
         double meanSin = 0.;
