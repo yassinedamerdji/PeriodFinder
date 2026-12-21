@@ -1,0 +1,234 @@
+%% Clear memory and clean all
+clear;
+close('all');
+fclose('all');
+clc;
+
+%% Import Java code
+javaclasspath(javaclasspath,'../../jars/commons-rng-sampling-1.5.jar');
+javaclasspath(javaclasspath,'../../jars/commons-rng-simple-1.5.jar');
+javaclasspath(javaclasspath,'../../jars/commons-rng-client-api-1.5.jar');
+javaclasspath(javaclasspath,'../../jars/commons-rng-core-1.5.jar');
+javaclasspath(javaclasspath,'../../jars/commons-numbers-core-1.3.jar');
+javaclasspath(javaclasspath,'../../jars/commons-numbers-fraction-1.3.jar');
+javaclasspath(javaclasspath,'../../jars/commons-numbers-gamma-1.3.jar');
+javaclasspath(javaclasspath,'../../jars/PeriodFinderJava-1.0.jar');
+
+import periodfinder.module.containers.*
+import periodfinder.module.algos.*
+
+%% Global settings for the periodograms
+% The lowest trial frequency = 1 / (highestPeriodFactor * time baseline)
+highestPeriodFactor = 1.5;
+% The highest trial frequency
+highestFrequency    = 4.0;
+% The step of frequency = 1 / (stepFrequencyFactor * T)
+stepFrequencyFactor = 100.;
+% Update cos(Phase) and sin(Phase) using trigonometric expressions for every resetEveryCos frequencies
+resetEveryCos       = 10000;
+% The number of threads
+numberOfThreads     = 4;
+% The random seed
+randomSeed          = 0;
+% The number of noise realisations to compute Empirical Cumulative Distriution Functions (ECDF)
+numberOfMonteCarloRealisations = 100;
+% The probability threshold when the peridogram maximizes
+thresholdMax        = erf(3 / sqrt(2));
+% The index of the probability threshold in ECDF functions
+indexThresholdMax   = floor(thresholdMax * numberOfMonteCarloRealisations);
+% The probability threshold when the peridogram minimizes
+thresholdMin        = 1. - thresholdMax;
+% The index of the probability threshold in ECDF functions
+indexThresholdMin   = floor(thresholdMin * numberOfMonteCarloRealisations);
+% The number of phase bins in AoV and Entropy peridograms
+numberOfPhaseBins   = 10;
+% The number of flux bins in the Entropy peridograms
+numberOfFluxBins    = 20;
+
+%% Load data corresponding to TESS light curve of a detached eclipsing binary star
+pathToData   = '../data/';
+targetName   = 'Gaia_40041022325608704';
+data         = load([pathToData, targetName, '.txt']);
+targetName   = 'Gaia 40041022325608704';
+truePeriod   = 2.8086;
+dates        = data(:,1);
+observations = data(:,2);
+errorBars    = data(:,3);
+
+%% Clean data
+goodData     = isfinite(dates) & isfinite(observations) & isfinite(errorBars);
+dates        = dates(goodData);
+observations = observations(goodData);
+errorBars    = errorBars(goodData);
+
+%% Plot the light curve as function of time
+figure(1)
+clf
+set(gcf,'units','normalized','outerposition',[0,0,1,1])
+hold on
+errorbar(dates,observations,errorBars,'.k')
+box('on')
+set(gca,'linewidth',2,'fontname','times','fontsize',20)
+xlabel('Time [BJD - 2457000]','fontname','times','fontsize',20)
+ylabel('Flux [e^-/s]','fontname','times','fontsize',20)
+title(targetName,'fontname','times','fontsize',20)
+
+%% Plot the phase folded light curve using the true period
+phases = dates / truePeriod;
+phases = phases - floor(phases);
+
+figure(2)
+clf
+set(gcf,'units','normalized','outerposition',[0,0,1,1])
+hold on
+errorbar(phases,observations,errorBars,'.k')
+box('on')
+set(gca,'linewidth',2,'fontname','times','fontsize',20)
+xlabel('Phase','fontname','times','fontsize',20)
+ylabel('Flux [e^-/s]','fontname','times','fontsize',20)
+title(targetName,'fontname','times','fontsize',20)
+
+%% Define the grid of trial frequencies for the peridograms
+myGridOfFrequencies = FrequencyGrid(dates,highestPeriodFactor,highestFrequency,stepFrequencyFactor);
+trialFrequencies    = myGridOfFrequencies.getTrialFrequencies();
+trialPeriods        = 1. ./ trialFrequencies;
+logMinPeriod        = log10(trialPeriods(end));
+logMaxPeriod        = log10(trialPeriods(1));
+axisPeriod          = 10. .^ (logMinPeriod : (logMaxPeriod - logMinPeriod) / 100 : logMaxPeriod)';
+
+%% Compule Fourier peridogram (pure sine)
+fixedLengthType     = FourierSeriesType.FIXED_LENGTH;
+gls1Computer        = FourierSeriesPeridodogramLauncher(fixedLengthType, int32(1), ...
+    myGridOfFrequencies, dates, int32(resetEveryCos), int32(numberOfThreads));
+peridogramGLS1      = gls1Computer.computePeriodogram(observations);
+cdfGLS1             = gls1Computer.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+
+peakExtractorGLS    = SignificantPeakExtractor(peridogramGLS1,true);
+% Peaks from the threshold of the CDF
+peaksGLS11          = peakExtractorGLS.getIndicesOfSignificantExtrema(cdfGLS1(indexThresholdMax));
+% Peaks from the peridogram itself
+peaksGLS12          = peakExtractorGLS.getIndicesOfSignificantExtrema();
+
+figure(3)
+clf
+set(gcf,'units','normalized','outerposition',[0,0,1,1])
+hold on
+plot(trialPeriods, peridogramGLS1, 'k','linewidth',2);
+plot(axisPeriod, cdfGLS1(indexThresholdMax) * ones(size(axisPeriod)), '--k','linewidth',2);
+theAxis = axis;
+axis([trialPeriods(end),trialPeriods(1),0,theAxis(4)])
+plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':k','linewidth',2);
+plot(trialPeriods(peaksGLS11), peridogramGLS1(peaksGLS11), 'or','linewidth',2);
+plot(trialPeriods(peaksGLS12), peridogramGLS1(peaksGLS12), '+b','linewidth',2);
+box('on')
+set(gca,'xscale','log','linewidth',2,'fontname','times','fontsize',20)
+xlabel('Period [day]','fontname','times','fontsize',20)
+ylabel('F-Statistics','fontname','times','fontsize',20)
+legend('GLS periodogram','3\sigma probability','True period','Significant peaks with CDF', ...
+    'Significant peaks from the periodogram');
+title(targetName,'fontname','times','fontsize',20)
+
+%% GLS : Fixed length - 1 frequency - fluxErrors
+dgfgfdsgfdg
+gls1ComputerFluxError   = FourierSeriesPeridodogramLauncher(fixedLengthType, int32(1), ...
+    myGridOfFrequencies, dates, errorBars, int32(resetEveryCos), int32(numberOfThreads));
+fluxErrorPeridogramGLS  = gls1ComputerFluxError.computePeriodogram(observations);
+fluxErrorCdfGLS         = gls1ComputerFluxError.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+
+figure(3)
+clf
+set(gcf,'units','normalized','outerposition',[0,0,1,1])
+hold on
+plot(trialPeriods, peridogramGLS1, 'c','linewidth',2);
+plot(trialPeriods, fluxErrorPeridogramGLS, 'b','linewidth',2);
+plot(axisPeriod, cdfGLS1(indexThreshold) * ones(size(axisPeriod)), '--c','linewidth',2);
+plot(axisPeriod, fluxErrorCdfGLS(indexThreshold) * ones(size(axisPeriod)), '--b','linewidth',2);
+theAxis = axis;
+axis([trialPeriods(end),trialPeriods(1),0,theAxis(4)])
+plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':k','linewidth',2);
+box('on')
+set(gca,'xscale','log','linewidth',2,'fontname','times','fontsize',20)
+xlabel('Period (day)','fontname','times','fontsize',20)
+ylabel('F-Statistics','fontname','times','fontsize',20)
+legend('GLS periodogram (unit weights)','GLS periodogram (flux error weights)',...
+    '3\sigma probability (unit weights)','3\sigma probability (flux error weights)','True period')
+title(ticName,'fontname','times','fontsize',20)
+
+%% GLS : Fixed length - 10 frequencies - fluxErrors
+gls10ComputerFluxError   = FourierSeriesPeridodogramLauncher(fixedLengthType, int32(10), ...
+    myGridOfFrequencies, dates, errorBars, int32(resetEveryCos), int32(numberOfThreads));
+fluxErrorPeridogramGLS10 = gls10ComputerFluxError.computePeriodogram(observations);
+fluxErrorCdfGLS10        = gls10ComputerFluxError.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+
+figure(4)
+clf
+set(gcf,'units','normalized','outerposition',[0,0,1,1])
+hold on
+plot(trialPeriods, fluxErrorPeridogramGLS, 'b','linewidth',2);
+plot(trialPeriods, fluxErrorPeridogramGLS10, 'r','linewidth',2);
+plot(axisPeriod, cdfGLS1(indexThreshold) * ones(size(axisPeriod)), '--b','linewidth',2);
+plot(axisPeriod, fluxErrorCdfGLS10(indexThreshold) * ones(size(axisPeriod)), '--r','linewidth',2);
+theAxis = axis;
+axis([trialPeriods(end),trialPeriods(1),0,theAxis(4)])
+plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':k','linewidth',2);
+box('on')
+set(gca,'xscale','log','linewidth',2,'fontname','times','fontsize',20)
+xlabel('Period (day)','fontname','times','fontsize',20)
+ylabel('F-Statistics','fontname','times','fontsize',20)
+legend('GLS 1 frequency periodogram','GLS 10 frequencies periodogram',...
+    'GLS 1 frequency 3\sigma probability','GLS 10 frequencies 3\sigma probability','True period')
+title(ticName,'fontname','times','fontsize',20)
+
+%% GLS : Higher length - 10 frequencies - fluxErrors
+higherLengthType               = FourierSeriesType.HIGHER_LENGTH;
+gls10HigherComputerFluxError   = FourierSeriesPeridodogramLauncher(higherLengthType, int32(10), ...
+    myGridOfFrequencies, dates, errorBars, int32(resetEveryCos), int32(numberOfThreads));
+fluxErrorPeridogramGLS10Higher = gls10HigherComputerFluxError.computePeriodogram(observations);
+fluxErrorCdfGLS10Higher        = gls10HigherComputerFluxError.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+
+%% GLS : Lower length - 10 frequencies - fluxErrors
+lowerLengthType                = FourierSeriesType.LOWER_LENGTH;
+gls10LowerComputerFluxError    = FourierSeriesPeridodogramLauncher(lowerLengthType, int32(10), ...
+    myGridOfFrequencies, dates, errorBars, int32(resetEveryCos), int32(numberOfThreads));
+fluxErrorPeridogramGLS10Lower  = gls10LowerComputerFluxError.computePeriodogram(observations);
+fluxErrorCdfGLS10Lower         = gls10LowerComputerFluxError.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+
+figure(5)
+clf
+set(gcf,'units','normalized','outerposition',[0,0,1,1])
+hold on
+plot(trialPeriods, fluxErrorPeridogramGLS10, 'r','linewidth',2);
+plot(trialPeriods, fluxErrorPeridogramGLS10Higher, 'g','linewidth',2);
+plot(trialPeriods, fluxErrorPeridogramGLS10Lower, 'y','linewidth',2);
+plot(axisPeriod, fluxErrorCdfGLS10(indexThreshold) * ones(size(axisPeriod)), '--r','linewidth',2);
+plot(axisPeriod, fluxErrorCdfGLS10Higher(indexThreshold) * ones(size(axisPeriod)), '--g','linewidth',2);
+plot(axisPeriod, fluxErrorCdfGLS10Lower(indexThreshold) * ones(size(axisPeriod)), '--y','linewidth',2);
+theAxis = axis;
+axis([trialPeriods(end),trialPeriods(1),0,theAxis(4)])
+plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':k','linewidth',2);
+box('on')
+set(gca,'xscale','log','linewidth',2,'fontname','times','fontsize',20)
+xlabel('Period (day)','fontname','times','fontsize',20)
+ylabel('F-Statistics','fontname','times','fontsize',20)
+legend('GLS 10 fixed frequencies periodogram','GLS Higher limit 10 frequencies periodogram','GLS Lower limit 10 frequencies periodogram',...
+    'GLS 10 fixed frequencies 3\sigma probability','GLS Higher limit 10 frequencies 3\sigma probability','GLS Lower limit 10 frequencies 3\sigma probability','True period')
+title(ticName,'fontname','times','fontsize',20)
+
+%% Plot CDFs
+figure(6)
+clf
+set(gcf,'units','normalized','outerposition',[0,0,1,1])
+hold on
+plot(cdfGLS1, axisProba, 'c','linewidth',2)
+plot(fluxErrorCdfGLS, axisProba, 'b','linewidth',2)
+plot(fluxErrorCdfGLS10, axisProba, 'r','linewidth',2)
+plot(fluxErrorCdfGLS10Higher, axisProba, 'g','linewidth',2)
+plot(fluxErrorCdfGLS10Lower, axisProba, 'y','linewidth',2)
+box('on')
+set(gca,'xscale','linear','linewidth',2,'fontname','times','fontsize',20)
+xlabel('F-Statistics','fontname','times','fontsize',20)
+ylabel('Probability','fontname','times','fontsize',20)
+legend('GLS 1 frequency periodogram (unit weights)','GLS 1 frequency periodogram (flux error weights)',...
+    'GLS 10 frequencies periodogram (flux error weights)','Location','southeast')
+title(ticName,'fontname','times','fontsize',20)
+
