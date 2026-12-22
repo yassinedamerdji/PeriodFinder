@@ -1,8 +1,9 @@
 package periodfinder.module.algos;
 
 /**
- * This class implements the least square periodogram following: Lafler & Kinman
- * 1965ApJS...11..216L.
+ * This class implements the least square periodogram following:
+ *
+ * Stetson 1996PASP..108..851S.
  *
  * @author Y. Damerdji
  */

@@ -38,11 +38,11 @@ numberOfMonteCarloRealisations = 100;
 % The probability threshold when the peridogram maximizes
 thresholdMax        = erf(3 / sqrt(2));
 % The index of the probability threshold in ECDF functions
-indexThresholdMax   = floor(thresholdMax * numberOfMonteCarloRealisations);
+indexThresholdMax   = floor(thresholdMax * numberOfMonteCarloRealisations) + 1; % +1 for matlab
 % The probability threshold when the peridogram minimizes
 thresholdMin        = 1. - thresholdMax;
 % The index of the probability threshold in ECDF functions
-indexThresholdMin   = floor(thresholdMin * numberOfMonteCarloRealisations);
+indexThresholdMin   = floor(thresholdMin * numberOfMonteCarloRealisations) + 1;
 % The number of phase bins in AoV and Entropy peridograms
 numberOfPhaseBins   = 10;
 % The number of flux bins in the Entropy peridograms
@@ -226,21 +226,34 @@ legend('GLS lower significant 10 sines periodogram','3\sigma probability','True 
     'Significant peaks from the periodogram');
 title(targetName,'fontname','times','fontsize',20)
 
-%% Plot CDFs
-figure(6)
+%% Compute the Entropy peridogram
+entropyComputer1        = ConditionalEntropyPeriodogramLauncher(myGridOfFrequencies, ...
+    int32(numberOfPhaseBins), int32(numberOfFluxBins), dates, int32(numberOfThreads));
+entropyPeridogram      = entropyComputer1.computePeriodogram(observations);
+entropyCDF             = entropyComputer1.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+
+peakExtractorEntropy   = SignificantPeakExtractor(entropyPeridogram,false);
+% Peaks from the threshold of the CDF
+peaksEntropy1          = peakExtractorEntropy.getIndicesOfSignificantExtrema(entropyCDF(indexThresholdMin)) + 1;
+% Peaks from the peridogram itself
+peaksEntropy2          = peakExtractorEntropy.getIndicesOfSignificantExtrema() + 1;
+
+figure(7)
 clf
 set(gcf,'units','normalized','outerposition',[0,0,1,1])
 hold on
-plot(cdfGLS1, axisProba, 'c','linewidth',2)
-plot(fluxErrorCdfGLS, axisProba, 'b','linewidth',2)
-plot(fluxErrorCdfGLS10, axisProba, 'r','linewidth',2)
-plot(fluxErrorCdfGLS10Higher, axisProba, 'g','linewidth',2)
-plot(fluxErrorCdfGLS10Lower, axisProba, 'y','linewidth',2)
+plot(trialPeriods, entropyPeridogram, 'k','linewidth',2);
+plot(axisPeriod, entropyCDF(indexThresholdMin) * ones(size(axisPeriod)), '--k','linewidth',2);
+theAxis = axis;
+axis([trialPeriods(end),trialPeriods(1),0,theAxis(4)])
+plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':k','linewidth',2);
+plot(trialPeriods(peaksEntropy1), entropyPeridogram(peaksEntropy1), 'or','linewidth',2);
+plot(trialPeriods(peaksEntropy2), entropyPeridogram(peaksEntropy2), '+b','linewidth',2);
 box('on')
-set(gca,'xscale','linear','linewidth',2,'fontname','times','fontsize',20)
-xlabel('F-Statistics','fontname','times','fontsize',20)
-ylabel('Probability','fontname','times','fontsize',20)
-legend('GLS 1 frequency periodogram (unit weights)','GLS 1 frequency periodogram (flux error weights)',...
-    'GLS 10 frequencies periodogram (flux error weights)','Location','southeast')
-title(ticName,'fontname','times','fontsize',20)
+set(gca,'xscale','log','linewidth',2,'fontname','times','fontsize',20)
+xlabel('Period [day]','fontname','times','fontsize',20)
+ylabel('Entropy','fontname','times','fontsize',20)
+legend('Entropy periodogram','3\sigma probability','True period','Significant peaks with CDF', ...
+    'Significant peaks from the periodogram');
+title(targetName,'fontname','times','fontsize',20)
 

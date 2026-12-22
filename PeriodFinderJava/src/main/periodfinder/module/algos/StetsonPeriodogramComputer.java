@@ -8,7 +8,7 @@ import periodfinder.module.tools.UsefulFunctions;
 /**
  * This class implements the least square periodogram following:
  *
- * Stetson 1996.
+ * Stetson 1996PASP..108..851S.
  *
  * @author Y. Damerdji
  */

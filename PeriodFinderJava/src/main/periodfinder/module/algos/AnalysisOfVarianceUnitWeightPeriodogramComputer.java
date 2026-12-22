@@ -6,6 +6,7 @@ import periodfinder.module.tools.UsefulFunctions;
 
 /**
  * This class implements the Analysis of Variance periodogram following:
+ *
  * Schwarzenberg-Czerny 1989MNRAS.241..153S. This is a subclass in which we
  * apply a unit weighting scheme.
  *

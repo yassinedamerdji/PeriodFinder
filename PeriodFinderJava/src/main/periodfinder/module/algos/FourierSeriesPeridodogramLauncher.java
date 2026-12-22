@@ -4,11 +4,11 @@ import periodfinder.module.containers.FrequencyGrid;
 import periodfinder.module.containers.ObservationStatistics;
 
 /**
- * This is the entry point to select and launch the periodogram of ECDF
- * computation.
+ * This class implements the least square periodogram following :
  *
- * Heck, A.; Manfroid, J.; Mersch, G., 1985, A&AS, 59, 63. Reinvented by
- * Zechmeister and Kurster 2009.
+ * Heck, A.; Manfroid, J.; Mersch, G., 1985, A&AS, 59, 63.
+ *
+ * Reinvented by Zechmeister and Kurster 2009.
  *
  * @author Y. Damerdji
  */

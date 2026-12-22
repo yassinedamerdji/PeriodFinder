@@ -5,8 +5,9 @@ import java.util.Arrays;
 import periodfinder.module.tools.UsefulFunctions;
 
 /**
- * This class implements the conditional entropy periodogram following: Graham
- * 2013MNRAS.434.3423G.
+ * This class implements the conditional entropy periodogram following:
+ *
+ * Graham 2013MNRAS.434.3423G.
  *
  * @author R. Djouadi /Y. Damerdji
  */

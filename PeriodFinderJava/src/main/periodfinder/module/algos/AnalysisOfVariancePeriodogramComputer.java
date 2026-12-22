@@ -4,6 +4,7 @@ import java.util.Arrays;
 
 /**
  * This class implements the Analysis of Variance periodogram following:
+ *
  * Schwarzenberg-Czerny 1989MNRAS.241..153S.
  *
  * @author Y. Damerdji

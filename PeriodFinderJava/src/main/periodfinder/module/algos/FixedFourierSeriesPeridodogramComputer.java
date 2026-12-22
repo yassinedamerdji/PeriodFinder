@@ -1,9 +1,11 @@
 package periodfinder.module.algos;
 
 /**
- * This class implements the least square periodogram following : Heck, A.;
- * Manfroid, J.; Mersch, G., 1985, A&AS, 59, 63. Reinvented by Zechmeister and
- * Kurster 2009.
+ * This class implements the least square periodogram following :
+ *
+ * Heck, A.; Manfroid, J.; Mersch, G., 1985, A&AS, 59, 63.
+ *
+ * Reinvented by Zechmeister and Kurster 2009.
  *
  * @author Y. Damerdji
  */
@@ -41,6 +43,7 @@ abstract class FixedFourierSeriesPeridodogramComputer extends FourierSeriesPerid
      *
      * @return the periodogram array.
      */
+    @Override
     protected double computePeriodogramValue(final double[] meanSubtractedObservations, final double theVariance) {
 
         final int iRowEnd = 2 * effectiveFourierSeriesLength - 1;
