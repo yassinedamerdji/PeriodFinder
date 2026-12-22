@@ -68,13 +68,13 @@ public class AoVPeriodogramTest {
         /* Mono-thread */
         final AnalysisOfVariancePeriodogramLauncher theLauncherAoV1 = new AnalysisOfVariancePeriodogramLauncher(
                 theFrequencyGrid, NUMBER_OF_BINS, dates);
-        final double[] ecdf1 = theLauncherAoV1.computeECDF(numberOfMC, randomSeed);
+        final double[] ecdf1 = theLauncherAoV1.computeWhiteNoiseECDF(numberOfMC, randomSeed);
         assertEquals(ecdf1.length, numberOfMC);
 
         /* Multi-thread - unit weights */
         final AnalysisOfVariancePeriodogramLauncher theLauncherAoV2 = new AnalysisOfVariancePeriodogramLauncher(
                 theFrequencyGrid, NUMBER_OF_BINS, dates, numberOfThreads);
-        final double[] ecdf2 = theLauncherAoV2.computeECDF(numberOfMC, randomSeed);
+        final double[] ecdf2 = theLauncherAoV2.computeWhiteNoiseECDF(numberOfMC, randomSeed);
         assertEquals(ecdf2.length, numberOfMC);
 
         /* Compare the two ECDFs - unit weights */
@@ -87,13 +87,13 @@ public class AoVPeriodogramTest {
         Arrays.fill(errorBars, 1.);
         final AnalysisOfVariancePeriodogramLauncher theLauncherAoV3 = new AnalysisOfVariancePeriodogramLauncher(
                 theFrequencyGrid, NUMBER_OF_BINS, dates, errorBars);
-        final double[] ecdf3 = theLauncherAoV3.computeECDF(numberOfMC, randomSeed);
+        final double[] ecdf3 = theLauncherAoV3.computeWhiteNoiseECDF(numberOfMC, randomSeed);
         assertEquals(ecdf3.length, numberOfMC);
 
         /* Multi-thread */
         final AnalysisOfVariancePeriodogramLauncher theLauncherAoV4 = new AnalysisOfVariancePeriodogramLauncher(
                 theFrequencyGrid, NUMBER_OF_BINS, dates, errorBars, numberOfThreads);
-        final double[] ecdf4 = theLauncherAoV4.computeECDF(numberOfMC, randomSeed);
+        final double[] ecdf4 = theLauncherAoV4.computeWhiteNoiseECDF(numberOfMC, randomSeed);
         assertEquals(ecdf4.length, numberOfMC);
 
         /* Compare the two ECDFs */

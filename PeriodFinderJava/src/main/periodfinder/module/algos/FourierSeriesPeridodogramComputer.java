@@ -545,62 +545,6 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
     }
 
     /**
-     * Loop over frequencies to compute the ECDF.
-     */
-    @Override
-    protected void loopFrequenciesECDF() {
-
-        Arrays.fill(theECDF, 0.);
-
-        for (int indexCycle = 0; indexCycle < numberOfFullCycles; indexCycle++) {
-
-            final double startLoopFrequency = lowestFrequency
-                    + (indexCycle * resetCosinSineEvery + numberOfShiftFrequencies) * stepFrequency;
-            computeTrigonometricNumbers(startLoopFrequency);
-
-            for (int indexRepet = 0; indexRepet < resetCosinSineEvery; indexRepet++) {
-
-                currentFrequency = startLoopFrequency + indexRepet * stepFrequency;
-
-                theCholeskyDecomposition.reset();
-
-                /* Compute the curvature matrix and its decomposition */
-                decomposeAlgebraicSystem();
-
-                if (effectiveFourierSeriesLength > 0) {
-                    /* Do Monte-Carlo */
-                    makeMonteCarlo();
-                }
-
-                /* Update trigonometric numbers */
-                updateTrigonometricNumbers();
-            }
-        }
-
-        final double startLoopFrequency = lowestFrequency
-                + (numberOfFullCycles * resetCosinSineEvery + numberOfShiftFrequencies) * stepFrequency;
-        computeTrigonometricNumbers(startLoopFrequency);
-
-        for (int indexRepet = 0; indexRepet < numberOfRemainingCycles; indexRepet++) {
-
-            currentFrequency = startLoopFrequency + indexRepet * stepFrequency;
-
-            theCholeskyDecomposition.reset();
-
-            /* Compute the curvature matrix and its decomposition */
-            decomposeAlgebraicSystem();
-
-            if (effectiveFourierSeriesLength > 0) {
-                /* Do Monte-Carlo */
-                makeMonteCarlo();
-            }
-
-            /* Update trigonometric numbers */
-            updateTrigonometricNumbers();
-        }
-    }
-
-    /**
      * Loop over frequencies to compute the periodogram.
      */
     @Override
@@ -655,6 +599,161 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
             /* Update trigonometric numbers */
             updateTrigonometricNumbers();
             indexOfFrequency++;
+        }
+    }
+
+    /**
+     * Loop over frequencies to compute the periodogram.
+     */
+    @Override
+    protected void loopFrequenciesShuffleECDF() {
+
+        Arrays.fill(theECDF, 0.);
+
+        /* Create a copy of the observation */
+        final double[] copyOfObservations = new double[theObservations.length];
+        System.arraycopy(theObservations, 0, copyOfObservations, 0, theObservations.length);
+
+        for (int indexCycle = 0; indexCycle < numberOfFullCycles; indexCycle++) {
+
+            final double startLoopFrequency = lowestFrequency
+                    + (indexCycle * resetCosinSineEvery + numberOfShiftFrequencies) * stepFrequency;
+            computeTrigonometricNumbers(startLoopFrequency);
+
+            for (int indexRepet = 0; indexRepet < resetCosinSineEvery; indexRepet++) {
+
+                currentFrequency = startLoopFrequency + indexRepet * stepFrequency;
+
+                theCholeskyDecomposition.reset();
+
+                /* Compute the curvature matrix and its decomposition */
+                decomposeAlgebraicSystem();
+
+                if (effectiveFourierSeriesLength > 0) {
+
+                    /* Loop over shuffling steps */
+                    int iMC = 0;
+                    while (iMC < numberOfMonteCarloRealizations) {
+
+                        final int iMCPlusOne = iMC + 1;
+                        final int numberOfCopied = theObservations.length - iMCPlusOne;
+
+                        /* Do a complete rotation of the observations */
+                        System.arraycopy(copyOfObservations, iMCPlusOne, theObservations, 0, numberOfCopied);
+                        System.arraycopy(copyOfObservations, 0, theObservations, numberOfCopied, iMCPlusOne);
+
+                        final double theDistance = computeObservationPeriodogramValue();
+
+                        if (theECDF[iMC] < theDistance) {
+                            theECDF[iMC] = theDistance;
+                        }
+
+                        iMC = iMCPlusOne;
+                    }
+                }
+
+                /* Update trigonometric numbers */
+                updateTrigonometricNumbers();
+            }
+        }
+
+        final double startLoopFrequency = lowestFrequency
+                + (numberOfFullCycles * resetCosinSineEvery + numberOfShiftFrequencies) * stepFrequency;
+        computeTrigonometricNumbers(startLoopFrequency);
+
+        for (int indexRepet = 0; indexRepet < numberOfRemainingCycles; indexRepet++) {
+
+            currentFrequency = startLoopFrequency + indexRepet * stepFrequency;
+
+            theCholeskyDecomposition.reset();
+
+            /* Compute the curvature matrix and its decomposition */
+            decomposeAlgebraicSystem();
+
+            if (effectiveFourierSeriesLength > 0) {
+
+                /* Loop over shuffling steps */
+                int iMC = 0;
+                while (iMC < numberOfMonteCarloRealizations) {
+
+                    final int iMCPlusOne = iMC + 1;
+                    final int numberOfCopied = theObservations.length - iMCPlusOne;
+
+                    /* Do a complete rotation of the observations */
+                    System.arraycopy(copyOfObservations, iMCPlusOne, theObservations, 0, numberOfCopied);
+                    System.arraycopy(copyOfObservations, 0, theObservations, numberOfCopied, iMCPlusOne);
+
+                    final double theDistance = computeObservationPeriodogramValue();
+
+                    if (theECDF[iMC] < theDistance) {
+                        theECDF[iMC] = theDistance;
+                    }
+
+                    iMC = iMCPlusOne;
+                }
+            }
+
+            /* Update trigonometric numbers */
+            updateTrigonometricNumbers();
+        }
+
+        /* Reset the observations to their original state */
+        System.arraycopy(copyOfObservations, 0, theObservations, 0, theObservations.length);
+    }
+
+    /**
+     * Loop over frequencies to compute the ECDF.
+     */
+    @Override
+    protected void loopFrequenciesWhiteNoiseECDF() {
+
+        Arrays.fill(theECDF, 0.);
+
+        for (int indexCycle = 0; indexCycle < numberOfFullCycles; indexCycle++) {
+
+            final double startLoopFrequency = lowestFrequency
+                    + (indexCycle * resetCosinSineEvery + numberOfShiftFrequencies) * stepFrequency;
+            computeTrigonometricNumbers(startLoopFrequency);
+
+            for (int indexRepet = 0; indexRepet < resetCosinSineEvery; indexRepet++) {
+
+                currentFrequency = startLoopFrequency + indexRepet * stepFrequency;
+
+                theCholeskyDecomposition.reset();
+
+                /* Compute the curvature matrix and its decomposition */
+                decomposeAlgebraicSystem();
+
+                if (effectiveFourierSeriesLength > 0) {
+                    /* Do Monte-Carlo */
+                    makeMonteCarlo();
+                }
+
+                /* Update trigonometric numbers */
+                updateTrigonometricNumbers();
+            }
+        }
+
+        final double startLoopFrequency = lowestFrequency
+                + (numberOfFullCycles * resetCosinSineEvery + numberOfShiftFrequencies) * stepFrequency;
+        computeTrigonometricNumbers(startLoopFrequency);
+
+        for (int indexRepet = 0; indexRepet < numberOfRemainingCycles; indexRepet++) {
+
+            currentFrequency = startLoopFrequency + indexRepet * stepFrequency;
+
+            theCholeskyDecomposition.reset();
+
+            /* Compute the curvature matrix and its decomposition */
+            decomposeAlgebraicSystem();
+
+            if (effectiveFourierSeriesLength > 0) {
+                /* Do Monte-Carlo */
+                makeMonteCarlo();
+            }
+
+            /* Update trigonometric numbers */
+            updateTrigonometricNumbers();
         }
     }
 

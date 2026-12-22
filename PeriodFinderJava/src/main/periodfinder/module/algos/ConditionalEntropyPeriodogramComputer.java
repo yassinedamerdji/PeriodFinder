@@ -199,25 +199,6 @@ final class ConditionalEntropyPeriodogramComputer extends PeriodogramComputer {
     }
 
     /**
-     * Loop over frequencies to compute the ECDF.
-     */
-    @Override
-    protected void loopFrequenciesECDF() {
-
-        /* The best period is the minimum of the conditional entropy */
-        Arrays.fill(theECDF, Double.POSITIVE_INFINITY);
-
-        /* Loop over frequencies */
-        for (int indexOfFrequency = 0; indexOfFrequency < numberOfTrialFrequencies; indexOfFrequency++) {
-
-            currentFrequency = lowestFrequency + (indexOfFrequency + numberOfShiftFrequencies) * stepFrequency;
-            // Fill the index of bins once for all noise realizations.
-            fillIndexOfPhaseBins();
-            makeMonteCarlo();
-        }
-    }
-
-    /**
      * Loop over frequencies to compute the periodogram.
      */
     @Override
@@ -232,6 +213,72 @@ final class ConditionalEntropyPeriodogramComputer extends PeriodogramComputer {
             currentFrequency = lowestFrequency + (indexOfFrequency + numberOfShiftFrequencies) * stepFrequency;
             fillIndexOfPhaseBins();
             periodogram[indexOfFrequency] = computeObservationPeriodogramValue();
+        }
+    }
+
+    /**
+     * Loop over frequencies to compute shuffling data ECDF.
+     */
+    @Override
+    protected void loopFrequenciesShuffleECDF() {
+
+        /* The best period is the minimum of the conditional entropy */
+        Arrays.fill(theECDF, Double.POSITIVE_INFINITY);
+
+        /* Create a copy of the observation */
+        final double[] copyOfObservations = new double[theObservations.length];
+        System.arraycopy(theObservations, 0, copyOfObservations, 0, theObservations.length);
+
+        /* Fill the index of bins of flux once */
+        fillIndexOfFluxBins(theObservations);
+
+        /* Loop over frequencies */
+        for (int indexOfFrequency = 0; indexOfFrequency < numberOfTrialFrequencies; indexOfFrequency++) {
+
+            currentFrequency = lowestFrequency + (indexOfFrequency + numberOfShiftFrequencies) * stepFrequency;
+            fillIndexOfPhaseBins();
+
+            /* Loop over shuffling steps */
+            int iMC = 0;
+            while (iMC < numberOfMonteCarloRealizations) {
+
+                final int iMCPlusOne = iMC + 1;
+                final int numberOfCopied = theObservations.length - iMCPlusOne;
+
+                /* Do a complete rotation of the observations */
+                System.arraycopy(copyOfObservations, iMCPlusOne, theObservations, 0, numberOfCopied);
+                System.arraycopy(copyOfObservations, 0, theObservations, numberOfCopied, iMCPlusOne);
+
+                final double theDistance = computeObservationPeriodogramValue();
+
+                if (theECDF[iMC] > theDistance) {
+                    theECDF[iMC] = theDistance;
+                }
+
+                iMC = iMCPlusOne;
+            }
+        }
+
+        /* Reset the observations to their original state */
+        System.arraycopy(copyOfObservations, 0, theObservations, 0, theObservations.length);
+    }
+
+    /**
+     * Loop over frequencies to compute the ECDF.
+     */
+    @Override
+    protected void loopFrequenciesWhiteNoiseECDF() {
+
+        /* The best period is the minimum of the conditional entropy */
+        Arrays.fill(theECDF, Double.POSITIVE_INFINITY);
+
+        /* Loop over frequencies */
+        for (int indexOfFrequency = 0; indexOfFrequency < numberOfTrialFrequencies; indexOfFrequency++) {
+
+            currentFrequency = lowestFrequency + (indexOfFrequency + numberOfShiftFrequencies) * stepFrequency;
+            // Fill the index of bins once for all noise realizations.
+            fillIndexOfPhaseBins();
+            makeMonteCarlo();
         }
     }
 

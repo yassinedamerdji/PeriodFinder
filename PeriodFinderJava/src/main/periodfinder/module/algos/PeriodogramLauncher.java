@@ -207,81 +207,6 @@ public abstract class PeriodogramLauncher {
     }
 
     /**
-     * Compute the ECDF with 1 or multi-threads.
-     *
-     * @param randomGaussianNumbers : The random gaussian numbers.
-     *
-     * @return the ECDF.
-     *
-     * @throws InterruptedException : Interruption of a thread.
-     */
-    public double[] computeECDF(final double[][] randomGaussianNumbers) throws InterruptedException {
-
-        // We preprocess the gaussian numbers
-        preprocessRandomNumbers(randomGaussianNumbers);
-
-        if (numberOfThreads == 1) {
-
-            thePeriodogramComputer[0].computeECDFMonoThread(randomGaussianNumbers);
-
-            return thePeriodogramComputer[0].getTheECDF();
-
-        } else {
-
-            /* Allocate the threads */
-            allocateThreads();
-
-            for (int iThread = 0; iThread < numberOfThreads; iThread++) {
-
-                thePeriodogramComputer[iThread].computeECDFMultiThreads(randomGaussianNumbers);
-            }
-
-            return combineECDFs(randomGaussianNumbers.length);
-        }
-    }
-
-    /**
-     * Compute the ECDF with 1 or multi-threads.
-     *
-     * @param numberOfMonteCarloRealisations : the number of Monte-Carlo
-     *                                       realizations.
-     * @param randomSeed                     : seed of the random number generator.
-     *
-     * @return the ECDF.
-     *
-     * @throws InterruptedException : Interruption of a thread.
-     */
-    public double[] computeECDF(final int numberOfMonteCarloRealisations, final long randomSeed)
-            throws InterruptedException {
-
-        final double[][] randomGaussianNumbers = new double[numberOfMonteCarloRealisations][observationDates.length];
-
-        final UniformRandomProvider theUniformGenerator = RandomSource.MWC_256.create(randomSeed);
-        final BoxMullerNormalizedGaussianSampler theRandomGenerator = new BoxMullerNormalizedGaussianSampler(
-                theUniformGenerator);
-
-        for (int iMC = 0; iMC < numberOfMonteCarloRealisations; iMC++) {
-
-            if (isUnitWeight) {
-
-                for (int iMes = 0; iMes < observationDates.length; iMes++) {
-
-                    randomGaussianNumbers[iMC][iMes] = theRandomGenerator.sample();
-                }
-
-            } else {
-
-                for (int iMes = 0; iMes < observationDates.length; iMes++) {
-
-                    randomGaussianNumbers[iMC][iMes] = errorBars[iMes] * theRandomGenerator.sample();
-                }
-            }
-        }
-
-        return computeECDF(randomGaussianNumbers);
-    }
-
-    /**
      * Compute the normalized weights
      *
      * @param theErrors : the error bars
@@ -351,6 +276,142 @@ public abstract class PeriodogramLauncher {
 
             return totalPeridogram;
         }
+    }
+
+    /**
+     * Compute the ECDF by shuffling the observations, with 1 or multi-threads.
+     *
+     * @param numberOfMonteCarloRealisations : the number of Monte-Carlo
+     *                                       realizations.
+     *
+     * @return the ECDF.
+     *
+     * @throws InterruptedException : Interruption of a thread.
+     */
+    public double[] computeShuffleECDF(final double[] inputObservations) throws InterruptedException {
+
+        return computeShuffleECDF(inputObservations, inputObservations.length - 1);
+    }
+
+    /**
+     * Compute the ECDF by shuffling the observations, with 1 or multi-threads.
+     *
+     * @param numberOfMonteCarloRealisations : the number of Monte-Carlo
+     *                                       realizations.
+     * @param numberOfShuffles               : the number of applied shuffles
+     *
+     * @return the ECDF.
+     *
+     * @throws InterruptedException : Interruption of a thread.
+     */
+    public double[] computeShuffleECDF(final double[] inputObservations, final int numberOfShuffles)
+            throws InterruptedException {
+
+        int effectiveNumberOfShuffles = numberOfShuffles;
+
+        if (numberOfShuffles < 0) {
+            return null;
+        } else if (numberOfShuffles > inputObservations.length) {
+            effectiveNumberOfShuffles = inputObservations.length;
+        }
+
+        // pre-process the observations
+        final double[] preprocessedObservations = preprocessObservations(inputObservations);
+
+        if (numberOfThreads == 1) {
+
+            thePeriodogramComputer[0].computeShuffleCDFMonoThread(preprocessedObservations, effectiveNumberOfShuffles);
+
+            return thePeriodogramComputer[0].getTheECDF();
+
+        } else {
+
+            /* Allocate the threads */
+            allocateThreads();
+
+            for (int iThread = 0; iThread < numberOfThreads; iThread++) {
+                thePeriodogramComputer[iThread].computeShuffleCDFMultiThreads(preprocessedObservations,
+                        effectiveNumberOfShuffles);
+            }
+
+            return combineECDFs(effectiveNumberOfShuffles);
+        }
+    }
+
+    /**
+     * Compute the ECDF with 1 or multi-threads.
+     *
+     * @param randomGaussianNumbers : The random gaussian numbers.
+     *
+     * @return the ECDF.
+     *
+     * @throws InterruptedException : Interruption of a thread.
+     */
+    private double[] computeWhiteNoiseECDF(final double[][] randomGaussianNumbers) throws InterruptedException {
+
+        // We preprocess the gaussian numbers
+        preprocessRandomNumbers(randomGaussianNumbers);
+
+        if (numberOfThreads == 1) {
+
+            thePeriodogramComputer[0].computeWhiteNoiseECDFMonoThread(randomGaussianNumbers);
+
+            return thePeriodogramComputer[0].getTheECDF();
+
+        } else {
+
+            /* Allocate the threads */
+            allocateThreads();
+
+            for (int iThread = 0; iThread < numberOfThreads; iThread++) {
+
+                thePeriodogramComputer[iThread].computeWhiteNoiseECDFMultiThreads(randomGaussianNumbers);
+            }
+
+            return combineECDFs(randomGaussianNumbers.length);
+        }
+    }
+
+    /**
+     * Compute the ECDF using white Gaussian noise realisations, with 1 or
+     * multi-threads.
+     *
+     * @param numberOfMonteCarloRealisations : the number of Monte-Carlo
+     *                                       realizations.
+     * @param randomSeed                     : seed of the random number generator.
+     *
+     * @return the ECDF.
+     *
+     * @throws InterruptedException : Interruption of a thread.
+     */
+    public double[] computeWhiteNoiseECDF(final int numberOfMonteCarloRealisations, final long randomSeed)
+            throws InterruptedException {
+
+        final double[][] randomGaussianNumbers = new double[numberOfMonteCarloRealisations][observationDates.length];
+
+        final UniformRandomProvider theUniformGenerator = RandomSource.MWC_256.create(randomSeed);
+        final BoxMullerNormalizedGaussianSampler theRandomGenerator = new BoxMullerNormalizedGaussianSampler(
+                theUniformGenerator);
+
+        for (int iMC = 0; iMC < numberOfMonteCarloRealisations; iMC++) {
+
+            if (isUnitWeight) {
+
+                for (int iMes = 0; iMes < observationDates.length; iMes++) {
+
+                    randomGaussianNumbers[iMC][iMes] = theRandomGenerator.sample();
+                }
+
+            } else {
+
+                for (int iMes = 0; iMes < observationDates.length; iMes++) {
+
+                    randomGaussianNumbers[iMC][iMes] = errorBars[iMes] * theRandomGenerator.sample();
+                }
+            }
+        }
+
+        return computeWhiteNoiseECDF(randomGaussianNumbers);
     }
 
     /**

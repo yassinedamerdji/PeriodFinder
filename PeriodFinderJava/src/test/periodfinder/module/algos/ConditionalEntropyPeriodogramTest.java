@@ -68,13 +68,13 @@ public class ConditionalEntropyPeriodogramTest {
         /* Mono-thread */
         final ConditionalEntropyPeriodogramLauncher theLauncherAoV1 = new ConditionalEntropyPeriodogramLauncher(
                 theFrequencyGrid, NUMBER_OF_PHASE_BINS, NUMBER_OF_FLUX_BINS, dates);
-        final double[] ecdf1 = theLauncherAoV1.computeECDF(numberOfMC, randomSeed);
+        final double[] ecdf1 = theLauncherAoV1.computeWhiteNoiseECDF(numberOfMC, randomSeed);
         assertEquals(ecdf1.length, numberOfMC);
 
         /* Multi-thread */
         final ConditionalEntropyPeriodogramLauncher theLauncherAoV2 = new ConditionalEntropyPeriodogramLauncher(
                 theFrequencyGrid, NUMBER_OF_PHASE_BINS, NUMBER_OF_FLUX_BINS, dates, numberOfThreads);
-        final double[] ecdf2 = theLauncherAoV2.computeECDF(numberOfMC, randomSeed);
+        final double[] ecdf2 = theLauncherAoV2.computeWhiteNoiseECDF(numberOfMC, randomSeed);
         assertEquals(ecdf2.length, numberOfMC);
 
         /* Compare the two peridogram */

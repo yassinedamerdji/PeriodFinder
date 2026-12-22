@@ -65,13 +65,13 @@ public class StetsonPeriodogramTest {
 
         /* Mono-thread */
         final StetsonPeriodogramLauncher theLauncherStetson1 = new StetsonPeriodogramLauncher(theFrequencyGrid, dates);
-        final double[] ecdf1 = theLauncherStetson1.computeECDF(numberOfMC, randomSeed);
+        final double[] ecdf1 = theLauncherStetson1.computeWhiteNoiseECDF(numberOfMC, randomSeed);
         assertEquals(ecdf1.length, numberOfMC);
 
         /* Multi-thread */
         final StetsonPeriodogramLauncher theLauncherStetson2 = new StetsonPeriodogramLauncher(theFrequencyGrid, dates,
                 numberOfThreads);
-        final double[] ecdf2 = theLauncherStetson2.computeECDF(numberOfMC, randomSeed);
+        final double[] ecdf2 = theLauncherStetson2.computeWhiteNoiseECDF(numberOfMC, randomSeed);
         assertEquals(ecdf2.length, numberOfMC);
 
         /* Compare the two peridogram */

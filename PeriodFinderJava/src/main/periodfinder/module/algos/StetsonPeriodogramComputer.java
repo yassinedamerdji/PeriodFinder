@@ -193,30 +193,6 @@ abstract class StetsonPeriodogramComputer extends PeriodogramComputer {
     }
 
     /**
-     * Loop over frequencies to compute the ECDF.
-     */
-    @Override
-    protected void loopFrequenciesECDF() {
-
-        Arrays.fill(theECDF, Double.POSITIVE_INFINITY);
-
-        /* Loop over frequencies */
-        for (int indexOfFrequency = 0; indexOfFrequency < numberOfTrialFrequencies; indexOfFrequency++) {
-
-            final double frequency = lowestFrequency + (indexOfFrequency + numberOfShiftFrequencies) * stepFrequency;
-
-            /* Compute and sort phases */
-            for (int index = 0; index < numberOfObservations; index++) {
-                sortedPhases[index].computePhase(index, frequency);
-            }
-
-            Arrays.sort(sortedPhases);
-
-            makeMonteCarlo();
-        }
-    }
-
-    /**
      * Loop over frequencies to compute the periodogram.
      */
     @Override
@@ -235,6 +211,80 @@ abstract class StetsonPeriodogramComputer extends PeriodogramComputer {
             Arrays.sort(sortedPhases);
 
             periodogram[indexOfFrequency] = computeObservationPeriodogramValue();
+        }
+    }
+
+    /**
+     * Loop over frequencies to compute shuffling data ECDF.
+     */
+    @Override
+    protected void loopFrequenciesShuffleECDF() {
+
+        /* The best period is the minimum of the conditional entropy */
+        Arrays.fill(theECDF, Double.POSITIVE_INFINITY);
+
+        /* Create a copy of the observation */
+        final double[] copyOfObservations = new double[theObservations.length];
+        System.arraycopy(theObservations, 0, copyOfObservations, 0, theObservations.length);
+
+        /* Loop over frequencies */
+        for (int indexOfFrequency = 0; indexOfFrequency < numberOfTrialFrequencies; indexOfFrequency++) {
+
+            final double frequency = lowestFrequency + (indexOfFrequency + numberOfShiftFrequencies) * stepFrequency;
+
+            /* Compute and sort phases */
+            for (int index = 0; index < numberOfObservations; index++) {
+                sortedPhases[index].computePhase(index, frequency);
+            }
+
+            Arrays.sort(sortedPhases);
+
+            /* Loop over shuffling steps */
+            int iMC = 0;
+            while (iMC < numberOfMonteCarloRealizations) {
+
+                final int iMCPlusOne = iMC + 1;
+                final int numberOfCopied = theObservations.length - iMCPlusOne;
+
+                /* Do a complete rotation of the observations */
+                System.arraycopy(copyOfObservations, iMCPlusOne, theObservations, 0, numberOfCopied);
+                System.arraycopy(copyOfObservations, 0, theObservations, numberOfCopied, iMCPlusOne);
+
+                final double theDistance = computeObservationPeriodogramValue();
+
+                if (theECDF[iMC] > theDistance) {
+                    theECDF[iMC] = theDistance;
+                }
+
+                iMC = iMCPlusOne;
+            }
+        }
+
+        /* Reset the observations to their original state */
+        System.arraycopy(copyOfObservations, 0, theObservations, 0, theObservations.length);
+    }
+
+    /**
+     * Loop over frequencies to compute the ECDF.
+     */
+    @Override
+    protected void loopFrequenciesWhiteNoiseECDF() {
+
+        Arrays.fill(theECDF, Double.POSITIVE_INFINITY);
+
+        /* Loop over frequencies */
+        for (int indexOfFrequency = 0; indexOfFrequency < numberOfTrialFrequencies; indexOfFrequency++) {
+
+            final double frequency = lowestFrequency + (indexOfFrequency + numberOfShiftFrequencies) * stepFrequency;
+
+            /* Compute and sort phases */
+            for (int index = 0; index < numberOfObservations; index++) {
+                sortedPhases[index].computePhase(index, frequency);
+            }
+
+            Arrays.sort(sortedPhases);
+
+            makeMonteCarlo();
         }
     }
 

@@ -9,6 +9,25 @@ import java.util.Arrays;
  */
 abstract class PeriodogramComputer extends Thread {
 
+    /** The computing mode */
+    private static enum COMPUTING_MODE {
+
+        /** Constructor state */
+        CONSTRUCTOR_STATE,
+
+        /** Compute the peridogram */
+        PERIDOGRAM,
+
+        /** Compute the CDF with gaussian white noise */
+        CDF_WHITE_NOISE,
+
+        /** Compute by shuffling the data */
+        CDF_SHUFFLES
+    };
+
+    /** The running mode */
+    private COMPUTING_MODE runningMode;
+
     /** The observation dates. */
     protected final double[] observationDates;
 
@@ -23,12 +42,6 @@ abstract class PeriodogramComputer extends Thread {
 
     /** The number of frequencies before (case of multi-threads). */
     protected final int numberOfShiftFrequencies;
-
-    /** A boolean to activate the periodogram computation. */
-    private boolean computePeridogram;
-
-    /** A boolean to activate the ECDF computation. */
-    private boolean computeECDF;
 
     /** The output peridogram. */
     protected double[] periodogram;
@@ -68,46 +81,7 @@ abstract class PeriodogramComputer extends Thread {
         numberOfShiftFrequencies = inputNumberOfShiftFrequencies;
         numberOfTrialFrequencies = inputNumberOfTrialFrequencies;
 
-        computePeridogram = false;
-        computeECDF = false;
-    }
-
-    /**
-     * Compute the ECDF common part of preparations.
-     *
-     * @param inputGaussianRandomNumbers : The gaussian random numbers.
-     */
-    private void computeECDF(final double[][] inputGaussianRandomNumbers) {
-
-        gaussianRandomNumbers = inputGaussianRandomNumbers;
-        numberOfMonteCarloRealizations = gaussianRandomNumbers.length;
-        fillRandomNumbersStatistics();
-        theECDF = new double[numberOfMonteCarloRealizations];
-    }
-
-    /**
-     * Compute the ECDF in a mono-thread process.
-     *
-     * @param inputGaussianRandomNumbers : The gaussian random numbers.
-     */
-    protected void computeECDFMonoThread(final double[][] inputGaussianRandomNumbers) {
-
-        computeECDF(inputGaussianRandomNumbers);
-        loopFrequenciesECDF();
-        Arrays.sort(theECDF);
-    }
-
-    /**
-     * Compute the ECDF in a multi-thread process.
-     *
-     * @param inputGaussianRandomNumbers : The gaussian random numbers.
-     */
-    protected void computeECDFMultiThreads(final double[][] inputGaussianRandomNumbers) {
-
-        computeECDF(inputGaussianRandomNumbers);
-        computePeridogram = false;
-        computeECDF = true;
-        start();
+        runningMode = COMPUTING_MODE.CONSTRUCTOR_STATE;
     }
 
     /**
@@ -136,6 +110,7 @@ abstract class PeriodogramComputer extends Thread {
         theObservations = inputObservations;
         fillObservationStatistics();
         periodogram = new double[numberOfTrialFrequencies];
+        runningMode = COMPUTING_MODE.PERIDOGRAM;
         loopFrequenciesPeridogram();
     }
 
@@ -149,8 +124,77 @@ abstract class PeriodogramComputer extends Thread {
         theObservations = inputObservations;
         fillObservationStatistics();
         periodogram = new double[numberOfTrialFrequencies];
-        computePeridogram = true;
-        computeECDF = false;
+        runningMode = COMPUTING_MODE.PERIDOGRAM;
+        start();
+    }
+
+    /**
+     * Compute the periodogram in a mono-thread process.
+     *
+     * @param inputObservations : the input observations.
+     * @param numberOfShuffles  : the number of applied shuffles
+     */
+    protected void computeShuffleCDFMonoThread(final double[] inputObservations, final int numberOfShuffles) {
+
+        theObservations = inputObservations;
+        fillObservationStatistics();
+        numberOfMonteCarloRealizations = numberOfShuffles;
+        theECDF = new double[numberOfMonteCarloRealizations];
+        runningMode = COMPUTING_MODE.CDF_SHUFFLES;
+        loopFrequenciesShuffleECDF();
+    }
+
+    /**
+     * Compute the periodogram in a multi-thread process.
+     *
+     * @param inputObservations : the input observations.
+     * @param numberOfShuffles  : the number of applied shuffles
+     */
+    protected void computeShuffleCDFMultiThreads(final double[] inputObservations, final int numberOfShuffles) {
+
+        theObservations = inputObservations;
+        fillObservationStatistics();
+        numberOfMonteCarloRealizations = numberOfShuffles;
+        theECDF = new double[numberOfMonteCarloRealizations];
+        runningMode = COMPUTING_MODE.CDF_SHUFFLES;
+        start();
+    }
+
+    /**
+     * Compute the ECDF common part of preparations.
+     *
+     * @param inputGaussianRandomNumbers : The gaussian random numbers.
+     */
+    private void computeWhiteNoiseECDF(final double[][] inputGaussianRandomNumbers) {
+
+        gaussianRandomNumbers = inputGaussianRandomNumbers;
+        numberOfMonteCarloRealizations = gaussianRandomNumbers.length;
+        fillRandomNumbersStatistics();
+        theECDF = new double[numberOfMonteCarloRealizations];
+        runningMode = COMPUTING_MODE.CDF_WHITE_NOISE;
+    }
+
+    /**
+     * Compute the ECDF in a mono-thread process.
+     *
+     * @param inputGaussianRandomNumbers : The gaussian random numbers.
+     */
+    protected void computeWhiteNoiseECDFMonoThread(final double[][] inputGaussianRandomNumbers) {
+
+        computeWhiteNoiseECDF(inputGaussianRandomNumbers);
+        loopFrequenciesWhiteNoiseECDF();
+        Arrays.sort(theECDF);
+    }
+
+    /**
+     * Compute the ECDF in a multi-thread process.
+     *
+     * @param inputGaussianRandomNumbers : The gaussian random numbers.
+     */
+    protected void computeWhiteNoiseECDFMultiThreads(final double[][] inputGaussianRandomNumbers) {
+
+        computeWhiteNoiseECDF(inputGaussianRandomNumbers);
+        runningMode = COMPUTING_MODE.CDF_WHITE_NOISE;
         start();
     }
 
@@ -183,14 +227,19 @@ abstract class PeriodogramComputer extends Thread {
     }
 
     /**
-     * Loop over frequencies to compute the ECDF.
-     */
-    protected abstract void loopFrequenciesECDF();
-
-    /**
      * Loop over frequencies to compute the periodogram.
      */
     protected abstract void loopFrequenciesPeridogram();
+
+    /**
+     * Loop over frequencies to compute shuffling data ECDF.
+     */
+    protected abstract void loopFrequenciesShuffleECDF();
+
+    /**
+     * Loop over frequencies to compute the ECDF.
+     */
+    protected abstract void loopFrequenciesWhiteNoiseECDF();
 
     /**
      * Make the Monte-Carlo for a giver frequency.
@@ -203,15 +252,16 @@ abstract class PeriodogramComputer extends Thread {
     @Override
     public void run() {
 
-        if (computeECDF) {
-
-            loopFrequenciesECDF();
-
-            /* Sort ECDF after the merging procedure */
-
-        } else if (computePeridogram) {
-
+        switch (runningMode) {
+        case PERIDOGRAM:
             loopFrequenciesPeridogram();
+            break;
+        case CDF_WHITE_NOISE:
+            loopFrequenciesWhiteNoiseECDF();
+            break;
+        default:
+            loopFrequenciesShuffleECDF();
+            break;
         }
     }
 }

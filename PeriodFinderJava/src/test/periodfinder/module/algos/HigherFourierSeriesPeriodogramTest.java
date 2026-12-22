@@ -72,14 +72,14 @@ public class HigherFourierSeriesPeriodogramTest {
         /* Mono-thread */
         final FourierSeriesPeridodogramLauncher theLauncherLeastSquares1 = new FourierSeriesPeridodogramLauncher(
                 theSeriesType, numberOfHarmonics, theFrequencyGrid, dates);
-        final double[] ecdf1 = theLauncherLeastSquares1.computeECDF(numberOfMC, randomSeed);
+        final double[] ecdf1 = theLauncherLeastSquares1.computeWhiteNoiseECDF(numberOfMC, randomSeed);
         assertEquals(ecdf1.length, numberOfMC);
 
         /* Multi-thread */
         final FourierSeriesPeridodogramLauncher theLauncherLeastSquares2 = new FourierSeriesPeridodogramLauncher(
                 theSeriesType, numberOfHarmonics, theFrequencyGrid, dates, RESET_COSINE_SINE_EVERY_DEFAULT,
                 numberOfThreads);
-        final double[] ecdf2 = theLauncherLeastSquares2.computeECDF(numberOfMC, randomSeed);
+        final double[] ecdf2 = theLauncherLeastSquares2.computeWhiteNoiseECDF(numberOfMC, randomSeed);
         assertEquals(ecdf2.length, numberOfMC);
 
         /* Mono-thread with errorBars */
@@ -87,7 +87,7 @@ public class HigherFourierSeriesPeriodogramTest {
         Arrays.fill(errorBars, 1.);
         final FourierSeriesPeridodogramLauncher theLauncherLeastSquares3 = new FourierSeriesPeridodogramLauncher(
                 theSeriesType, numberOfHarmonics, theFrequencyGrid, dates, errorBars);
-        final double[] ecdf3 = theLauncherLeastSquares3.computeECDF(numberOfMC, randomSeed);
+        final double[] ecdf3 = theLauncherLeastSquares3.computeWhiteNoiseECDF(numberOfMC, randomSeed);
         assertEquals(ecdf3.length, numberOfMC);
 
         /* Compare the two peridogram */
