@@ -256,7 +256,7 @@ public class FixedFourierSeriesPeriodogramTest {
     }
 
     /**
-     * Test testComputeShuffleCDF method (fundamental)
+     * Test ComputeShuffleCDF method (fundamental)
      */
     @Test
     public void testComputeShuffleCDF() throws InterruptedException {

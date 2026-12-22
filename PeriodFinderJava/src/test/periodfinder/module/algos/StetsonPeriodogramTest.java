@@ -128,4 +128,54 @@ public class StetsonPeriodogramTest {
             assertEquals(peridogram1[index], peridogram4[index], EPSILON);
         }
     }
+
+    /**
+     * Test Test ComputeShuffleCDF method
+     */
+    @Test
+    public void testComputeShuffleCDF() throws InterruptedException {
+
+        final int numberOfThreads = 4;
+        final int numberOfMeasurements = 1 << 7;
+        final double stepTime = 1.;
+        final double[] dates = makeDates(numberOfMeasurements, stepTime);
+        final FrequencyGrid theFrequencyGrid = new FrequencyGrid(dates, 1, 1);
+        final double[] trialFrequencies = theFrequencyGrid.getTrialFrequencies();
+        final int indexTrueFrequency = trialFrequencies.length / 2;
+        final double trueFrequency = trialFrequencies[indexTrueFrequency];
+        final double[] observations = makeSine(dates, trueFrequency);
+        final int numberOfObservationsMinusOne = observations.length - 1;
+
+        /* Mono-thread */
+        final StetsonPeriodogramLauncher theLauncherStetson1 = new StetsonPeriodogramLauncher(theFrequencyGrid, dates);
+        final double[] cdf1 = theLauncherStetson1.computeShuffleECDF(observations);
+        assertEquals(cdf1.length, numberOfObservationsMinusOne);
+
+        /* Multi-thread */
+        final StetsonPeriodogramLauncher theLauncherStetson2 = new StetsonPeriodogramLauncher(theFrequencyGrid, dates,
+                numberOfThreads);
+        final double[] cdf2 = theLauncherStetson2.computeShuffleECDF(observations);
+        assertEquals(cdf2.length, numberOfObservationsMinusOne);
+
+        /* Mono-thread with error bars */
+        final double[] errorBars = new double[numberOfMeasurements];
+        Arrays.fill(errorBars, 1.);
+        final StetsonPeriodogramLauncher theLauncherStetson3 = new StetsonPeriodogramLauncher(theFrequencyGrid, dates,
+                errorBars);
+        final double[] cdf3 = theLauncherStetson3.computeShuffleECDF(observations);
+        assertEquals(cdf3.length, numberOfObservationsMinusOne);
+
+        /* Mono-thread with error bars */
+        final StetsonPeriodogramLauncher theLauncherStetson4 = new StetsonPeriodogramLauncher(theFrequencyGrid, dates,
+                errorBars, numberOfThreads);
+        final double[] cdf4 = theLauncherStetson4.computeShuffleECDF(observations);
+        assertEquals(cdf4.length, numberOfObservationsMinusOne);
+
+        /* Compare the two peridogram */
+        for (int index = 0; index < numberOfObservationsMinusOne; index++) {
+            assertEquals(cdf1[index], cdf2[index], EPSILON);
+            assertEquals(cdf1[index], cdf3[index], EPSILON);
+            assertEquals(cdf1[index], cdf4[index], EPSILON);
+        }
+    }
 }

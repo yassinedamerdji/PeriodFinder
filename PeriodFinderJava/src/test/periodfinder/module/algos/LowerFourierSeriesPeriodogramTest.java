@@ -230,4 +230,87 @@ public class LowerFourierSeriesPeriodogramTest {
             assertEquals(peridogram4[index], peridogram8[index], EPSILON);
         }
     }
+
+    /**
+     * Test testComputeShuffleCDF method (fundamental)
+     */
+    @Test
+    public void testComputeShuffleCDF() throws InterruptedException {
+
+        final int numberOfHarmonics = 5;
+        final int numberOfThreads = 4;
+        final int numberOfMeasurements = 1 << 7;
+        final double stepTime = 1.;
+        final double[] dates = makeDates(numberOfMeasurements, stepTime);
+        final FrequencyGrid theFrequencyGrid = new FrequencyGrid(dates, 1, 1);
+        final double[] trialFrequencies = theFrequencyGrid.getTrialFrequencies();
+        final int indexTrueFrequency = trialFrequencies.length / 2;
+        final double trueFrequency = trialFrequencies[indexTrueFrequency];
+        final double[] observations = makeSine(dates, trueFrequency);
+        final int numberOfObservationsMinusOne = observations.length - 1;
+        final FourierSeriesType theSeriesType = FourierSeriesType.LOWER_LENGTH;
+
+        /* Mono-thread */
+        final FourierSeriesPeridodogramLauncher theLauncherLeastSquares1 = new FourierSeriesPeridodogramLauncher(
+                theSeriesType, numberOfHarmonics, theFrequencyGrid, dates);
+        final double[] cdf1 = theLauncherLeastSquares1.computeShuffleECDF(observations);
+        assertEquals(cdf1.length, numberOfObservationsMinusOne);
+
+        /* Multi-thread */
+        final FourierSeriesPeridodogramLauncher theLauncherLeastSquares2 = new FourierSeriesPeridodogramLauncher(
+                theSeriesType, numberOfHarmonics, theFrequencyGrid, dates,
+                FourierSeriesPeridodogramLauncher.RESET_COSINE_SINE_EVERY_DEFAULT, numberOfThreads);
+        final double[] cdf2 = theLauncherLeastSquares2.computeShuffleECDF(observations);
+        assertEquals(cdf2.length, numberOfObservationsMinusOne);
+
+        /* Mono-thread with errorBars */
+        final double[] errorBars = new double[numberOfMeasurements];
+        Arrays.fill(errorBars, 1.);
+        final FourierSeriesPeridodogramLauncher theLauncherLeastSquares3 = new FourierSeriesPeridodogramLauncher(
+                theSeriesType, numberOfHarmonics, theFrequencyGrid, dates, errorBars);
+        final double[] cdf3 = theLauncherLeastSquares3.computeShuffleECDF(observations);
+        assertEquals(cdf3.length, numberOfObservationsMinusOne);
+
+        /* Compare the two peridogram */
+        for (int index = 0; index < numberOfObservationsMinusOne; index++) {
+            assertEquals(cdf1[index], cdf2[index], EPSILON);
+            assertEquals(cdf1[index], cdf3[index], EPSILON);
+        }
+
+        /* With reset frequencies */
+        final int numberOfresetCos = 10000;
+        final FourierSeriesPeridodogramLauncher theLauncherLeastSquares4 = new FourierSeriesPeridodogramLauncher(
+                theSeriesType, numberOfHarmonics, theFrequencyGrid, dates, numberOfresetCos);
+        final double[] cdf4 = theLauncherLeastSquares4.computeShuffleECDF(observations);
+        assertEquals(cdf4.length, numberOfObservationsMinusOne);
+
+        final FourierSeriesPeridodogramLauncher theLauncherLeastSquares5 = new FourierSeriesPeridodogramLauncher(
+                theSeriesType, 1, theFrequencyGrid, dates, errorBars, numberOfresetCos);
+        final double[] cdf5 = theLauncherLeastSquares5.computeShuffleECDF(observations);
+        assertEquals(cdf5.length, numberOfObservationsMinusOne);
+
+        final FourierSeriesPeridodogramLauncher theLauncherLeastSquares6 = new FourierSeriesPeridodogramLauncher(
+                theSeriesType, numberOfHarmonics, theFrequencyGrid, dates, errorBars, numberOfresetCos,
+                numberOfThreads);
+        final double[] cdf6 = theLauncherLeastSquares6.computeShuffleECDF(observations);
+        assertEquals(cdf6.length, numberOfObservationsMinusOne);
+
+        /* Bad number of threads */
+        final FourierSeriesPeridodogramLauncher theLauncherLeastSquares7 = new FourierSeriesPeridodogramLauncher(
+                theSeriesType, numberOfHarmonics, theFrequencyGrid, dates, errorBars, numberOfresetCos, 0);
+        final double[] cdf7 = theLauncherLeastSquares7.computeShuffleECDF(observations);
+        assertEquals(cdf7.length, numberOfObservationsMinusOne);
+
+        final FourierSeriesPeridodogramLauncher theLauncherLeastSquares8 = new FourierSeriesPeridodogramLauncher(
+                theSeriesType, numberOfHarmonics, theFrequencyGrid, dates, numberOfresetCos, 0);
+        final double[] cdf8 = theLauncherLeastSquares8.computeShuffleECDF(observations);
+        assertEquals(cdf8.length, numberOfObservationsMinusOne);
+
+        /* Compare the CDFs */
+        for (int index = 0; index < numberOfObservationsMinusOne; index++) {
+            assertEquals(cdf4[index], cdf5[index], EPSILON);
+            assertEquals(cdf4[index], cdf7[index], EPSILON);
+            assertEquals(cdf4[index], cdf8[index], EPSILON);
+        }
+    }
 }

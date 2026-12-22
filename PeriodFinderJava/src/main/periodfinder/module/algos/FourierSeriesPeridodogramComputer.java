@@ -611,8 +611,7 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
         Arrays.fill(theECDF, 0.);
 
         /* Create a copy of the observation */
-        final double[] copyOfObservations = new double[theObservations.length];
-        System.arraycopy(theObservations, 0, copyOfObservations, 0, theObservations.length);
+        final double[][] copyOfObservations = makeCopyOfObservationsForShuffle();
 
         for (int indexCycle = 0; indexCycle < numberOfFullCycles; indexCycle++) {
 
@@ -635,12 +634,9 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
                     int iMC = 0;
                     while (iMC < numberOfMonteCarloRealizations) {
 
-                        final int iMCPlusOne = iMC + 1;
-                        final int numberOfCopied = theObservations.length - iMCPlusOne;
-
                         /* Do a complete rotation of the observations */
-                        System.arraycopy(copyOfObservations, iMCPlusOne, theObservations, 0, numberOfCopied);
-                        System.arraycopy(copyOfObservations, 0, theObservations, numberOfCopied, iMCPlusOne);
+                        final int iMCPlusOne = iMC + 1;
+                        doObservationShuffle(copyOfObservations, iMCPlusOne);
 
                         final double theDistance = computeObservationPeriodogramValue();
 
@@ -676,12 +672,9 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
                 int iMC = 0;
                 while (iMC < numberOfMonteCarloRealizations) {
 
-                    final int iMCPlusOne = iMC + 1;
-                    final int numberOfCopied = theObservations.length - iMCPlusOne;
-
                     /* Do a complete rotation of the observations */
-                    System.arraycopy(copyOfObservations, iMCPlusOne, theObservations, 0, numberOfCopied);
-                    System.arraycopy(copyOfObservations, 0, theObservations, numberOfCopied, iMCPlusOne);
+                    final int iMCPlusOne = iMC + 1;
+                    doObservationShuffle(copyOfObservations, iMCPlusOne);
 
                     final double theDistance = computeObservationPeriodogramValue();
 
@@ -698,7 +691,7 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
         }
 
         /* Reset the observations to their original state */
-        System.arraycopy(copyOfObservations, 0, theObservations, 0, theObservations.length);
+        resetObservationsForShuffle(copyOfObservations);
     }
 
     /**

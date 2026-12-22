@@ -171,4 +171,84 @@ public class SemiKeplerianPeriodogramTest {
             assertEquals(peridogram7[index], peridogram8[index], EPSILON);
         }
     }
+
+    /**
+     * Test Test ComputeShuffleCDF method
+     */
+    @Test
+    public void testComputeShuffleCDF() throws InterruptedException {
+
+        final int numberOfThreads = 4;
+        final int numberOfMeasurements = 1 << 7;
+        final double stepTime = 1.;
+        final double[] dates = makeDates(numberOfMeasurements, stepTime);
+        final FrequencyGrid theFrequencyGrid = new FrequencyGrid(dates, 1, 1);
+        final double[] trialFrequencies = theFrequencyGrid.getTrialFrequencies();
+        final int indexTrueFrequency = trialFrequencies.length / 2;
+        final double trueFrequency = trialFrequencies[indexTrueFrequency];
+        final double[] observations = makeSine(dates, trueFrequency);
+        final int numberOfObservationsMinusOne = observations.length - 1;
+
+        /* Mono-thread */
+        final SemiKeplerianPeriodogramLauncher theLauncherLeastSquares1 = new SemiKeplerianPeriodogramLauncher(
+                theFrequencyGrid, dates);
+        final double[] cdf1 = theLauncherLeastSquares1.computeShuffleECDF(observations);
+        assertEquals(cdf1.length, numberOfObservationsMinusOne);
+
+        /* Multi-thread */
+        final SemiKeplerianPeriodogramLauncher theLauncherLeastSquares2 = new SemiKeplerianPeriodogramLauncher(
+                theFrequencyGrid, dates, new PrecomputedTrueAnomalies(), RESET_COSINE_SINE_EVERY_DEFAULT,
+                numberOfThreads);
+        final double[] cdf2 = theLauncherLeastSquares2.computeShuffleECDF(observations);
+        assertEquals(cdf2.length, numberOfObservationsMinusOne);
+
+        /* Mono-thread with errorBars */
+        final double[] errorBars = new double[numberOfMeasurements];
+        Arrays.fill(errorBars, 1.);
+        final SemiKeplerianPeriodogramLauncher theLauncherLeastSquares3 = new SemiKeplerianPeriodogramLauncher(
+                theFrequencyGrid, dates, errorBars);
+        final double[] cdf3 = theLauncherLeastSquares3.computeShuffleECDF(observations);
+        assertEquals(cdf3.length, numberOfObservationsMinusOne);
+
+        /* Mono-thread with tables */
+        final SemiKeplerianPeriodogramLauncher theLauncherLeastSquares4 = new SemiKeplerianPeriodogramLauncher(
+                theFrequencyGrid, dates, errorBars, new PrecomputedTrueAnomalies());
+        final double[] cdf4 = theLauncherLeastSquares4.computeShuffleECDF(observations);
+        assertEquals(cdf4.length, numberOfObservationsMinusOne);
+
+        /* Compare the three peridograms */
+        for (int index = 0; index < numberOfObservationsMinusOne; index++) {
+            assertEquals(cdf1[index], cdf2[index], EPSILON);
+            assertEquals(cdf1[index], cdf3[index], EPSILON);
+            assertEquals(cdf1[index], cdf4[index], EPSILON);
+        }
+
+        /* With tables with reset frequencies */
+        final int nResetTrigonometry = 10000;
+        final SemiKeplerianPeriodogramLauncher theLauncherLeastSquares5 = new SemiKeplerianPeriodogramLauncher(
+                theFrequencyGrid, dates, errorBars, nResetTrigonometry);
+        final double[] cdf5 = theLauncherLeastSquares5.computeShuffleECDF(observations);
+        assertEquals(cdf5.length, numberOfObservationsMinusOne);
+
+        final SemiKeplerianPeriodogramLauncher theLauncherLeastSquares6 = new SemiKeplerianPeriodogramLauncher(
+                theFrequencyGrid, dates, nResetTrigonometry);
+        final double[] cdf6 = theLauncherLeastSquares6.computeShuffleECDF(observations);
+        assertEquals(cdf6.length, numberOfObservationsMinusOne);
+
+        final SemiKeplerianPeriodogramLauncher theLauncherLeastSquares7 = new SemiKeplerianPeriodogramLauncher(
+                theFrequencyGrid, dates, errorBars, nResetTrigonometry, numberOfThreads);
+        final double[] cdf7 = theLauncherLeastSquares7.computeShuffleECDF(observations);
+        assertEquals(cdf7.length, numberOfObservationsMinusOne);
+
+        final SemiKeplerianPeriodogramLauncher theLauncherLeastSquares8 = new SemiKeplerianPeriodogramLauncher(
+                theFrequencyGrid, dates, nResetTrigonometry, numberOfThreads);
+        final double[] cdf8 = theLauncherLeastSquares8.computeShuffleECDF(observations);
+        assertEquals(cdf8.length, numberOfObservationsMinusOne);
+
+        /* Compare the two peridograms */
+        for (int index = 0; index < numberOfObservationsMinusOne; index++) {
+            assertEquals(cdf5[index], cdf6[index], EPSILON);
+            assertEquals(cdf7[index], cdf8[index], EPSILON);
+        }
+    }
 }
