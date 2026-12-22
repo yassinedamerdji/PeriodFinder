@@ -5,7 +5,7 @@ import periodfinder.module.tools.UsefulFunctions;
 /**
  * This class implements the least square periodogram following :
  *
- * Heck, A.; Manfroid, J.; Mersch, G., 1985, A&AS, 59, 63.
+ * Heck, A.; Manfroid, J.; Mersch, G., 1985A%26AS...59...63H.
  *
  * Reinvented by Zechmeister and Kurster 2009A%26A...496..577Z.
  *
