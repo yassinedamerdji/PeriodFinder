@@ -74,9 +74,18 @@ public class StetsonPeriodogramTest {
         final double[] ecdf2 = theLauncherStetson2.computeWhiteNoiseECDF(numberOfMC, randomSeed);
         assertEquals(ecdf2.length, numberOfMC);
 
+        /* Mono-thread with error bars */
+        final double[] errorBars = new double[numberOfMeasurements];
+        Arrays.fill(errorBars, 1.);
+        final StetsonPeriodogramLauncher theLauncherStetson3 = new StetsonPeriodogramLauncher(theFrequencyGrid, dates,
+                errorBars);
+        final double[] ecdf3 = theLauncherStetson3.computeWhiteNoiseECDF(numberOfMC, randomSeed);
+        assertEquals(ecdf3.length, numberOfMC);
+
         /* Compare the two peridogram */
         for (int index = 0; index < numberOfMC; index++) {
             assertEquals(ecdf1[index], ecdf2[index], EPSILON);
+            assertEquals(ecdf1[index], ecdf3[index], EPSILON);
         }
     }
 

@@ -55,5 +55,11 @@ public class ObservationStatisticsTest {
         assertEquals(array11[0], 0.0, UsefulFunctions.EPSILON);
         assertEquals(array11[1], 0.5, UsefulFunctions.EPSILON);
         assertEquals(array11[2], 1.0, UsefulFunctions.EPSILON);
+
+        final double[] array12 = new double[] { 1., 1., 1. };
+        final double[] array13 = ObservationStatistics.standardize(array12);
+        assertEquals(array13[0], 0.0, UsefulFunctions.EPSILON);
+        assertEquals(array13[1], 0.0, UsefulFunctions.EPSILON);
+        assertEquals(array13[2], 0.0, UsefulFunctions.EPSILON);
     }
 }
