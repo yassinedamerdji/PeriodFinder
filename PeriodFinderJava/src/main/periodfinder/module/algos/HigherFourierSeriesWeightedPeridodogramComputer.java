@@ -42,7 +42,8 @@ final class HigherFourierSeriesWeightedPeridodogramComputer extends HigherFourie
         super(inputFourierSeriesLength, inputObservationDates, inputLowestFrequency, inputStepFrequency,
                 inputNumberOfShiftFrequencies, inputNumberOfTrialFrequencies, inputResetCosinSineEvery);
 
-        normalizedWeights = inputNormalizedWeights;
+        /* Must clone to avoid multi-threads issues in the shuffling CDF */
+        normalizedWeights = inputNormalizedWeights.clone();
     }
 
     @Override
