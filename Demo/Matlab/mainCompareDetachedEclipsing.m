@@ -1,3 +1,5 @@
+%%This is a comparison between the available peridodograms applied to a detached eclipsing binary
+
 %% Clear memory and clean all
 clear;
 close('all');
@@ -14,6 +16,7 @@ javaclasspath(javaclasspath,'../../jars/commons-numbers-fraction-1.3.jar');
 javaclasspath(javaclasspath,'../../jars/commons-numbers-gamma-1.3.jar');
 javaclasspath(javaclasspath,'../../jars/PeriodFinderJava-1.0.jar');
 
+% Import Python packages
 import periodfinder.module.containers.*
 import periodfinder.module.algos.*
 
@@ -105,9 +108,9 @@ cdfGLS1             = gls1Computer.computeECDF(int32(numberOfMonteCarloRealisati
 
 peakExtractorGLS    = SignificantPeakExtractor(peridogramGLS1,true);
 % Peaks from the threshold of the CDF
-peaksGLS11          = peakExtractorGLS.getIndicesOfSignificantExtrema(cdfGLS1(indexThresholdMax));
+peaksGLS11          = peakExtractorGLS.getIndicesOfSignificantExtrema(cdfGLS1(indexThresholdMax)) + 1; %+1 for matlab
 % Peaks from the peridogram itself
-peaksGLS12          = peakExtractorGLS.getIndicesOfSignificantExtrema();
+peaksGLS12          = peakExtractorGLS.getIndicesOfSignificantExtrema() + 1;
 
 figure(3)
 clf
@@ -128,56 +131,68 @@ legend('GLS periodogram','3\sigma probability','True period','Significant peaks 
     'Significant peaks from the periodogram');
 title(targetName,'fontname','times','fontsize',20)
 
-%% GLS : Fixed length - 1 frequency - fluxErrors
-dgfgfdsgfdg
-gls1ComputerFluxError   = FourierSeriesPeridodogramLauncher(fixedLengthType, int32(1), ...
-    myGridOfFrequencies, dates, errorBars, int32(resetEveryCos), int32(numberOfThreads));
-fluxErrorPeridogramGLS  = gls1ComputerFluxError.computePeriodogram(observations);
-fluxErrorCdfGLS         = gls1ComputerFluxError.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+%% Compule Fourier peridogram (pure sine + 9 harmonics)
+gls10Computer        = FourierSeriesPeridodogramLauncher(fixedLengthType, int32(10), ...
+    myGridOfFrequencies, dates, int32(resetEveryCos), int32(numberOfThreads));
+peridogramGLS10      = gls10Computer.computePeriodogram(observations);
+cdfGLS10             = gls10Computer.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
 
-figure(3)
-clf
-set(gcf,'units','normalized','outerposition',[0,0,1,1])
-hold on
-plot(trialPeriods, peridogramGLS1, 'c','linewidth',2);
-plot(trialPeriods, fluxErrorPeridogramGLS, 'b','linewidth',2);
-plot(axisPeriod, cdfGLS1(indexThreshold) * ones(size(axisPeriod)), '--c','linewidth',2);
-plot(axisPeriod, fluxErrorCdfGLS(indexThreshold) * ones(size(axisPeriod)), '--b','linewidth',2);
-theAxis = axis;
-axis([trialPeriods(end),trialPeriods(1),0,theAxis(4)])
-plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':k','linewidth',2);
-box('on')
-set(gca,'xscale','log','linewidth',2,'fontname','times','fontsize',20)
-xlabel('Period (day)','fontname','times','fontsize',20)
-ylabel('F-Statistics','fontname','times','fontsize',20)
-legend('GLS periodogram (unit weights)','GLS periodogram (flux error weights)',...
-    '3\sigma probability (unit weights)','3\sigma probability (flux error weights)','True period')
-title(ticName,'fontname','times','fontsize',20)
-
-%% GLS : Fixed length - 10 frequencies - fluxErrors
-gls10ComputerFluxError   = FourierSeriesPeridodogramLauncher(fixedLengthType, int32(10), ...
-    myGridOfFrequencies, dates, errorBars, int32(resetEveryCos), int32(numberOfThreads));
-fluxErrorPeridogramGLS10 = gls10ComputerFluxError.computePeriodogram(observations);
-fluxErrorCdfGLS10        = gls10ComputerFluxError.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+peakExtractorGLS10   = SignificantPeakExtractor(peridogramGLS10,true);
+% Peaks from the threshold of the CDF
+peaksGLS101          = peakExtractorGLS10.getIndicesOfSignificantExtrema(cdfGLS10(indexThresholdMax)) + 1;
+% Peaks from the peridogram itself
+peaksGLS102          = peakExtractorGLS10.getIndicesOfSignificantExtrema() + 1;
 
 figure(4)
 clf
 set(gcf,'units','normalized','outerposition',[0,0,1,1])
 hold on
-plot(trialPeriods, fluxErrorPeridogramGLS, 'b','linewidth',2);
-plot(trialPeriods, fluxErrorPeridogramGLS10, 'r','linewidth',2);
-plot(axisPeriod, cdfGLS1(indexThreshold) * ones(size(axisPeriod)), '--b','linewidth',2);
-plot(axisPeriod, fluxErrorCdfGLS10(indexThreshold) * ones(size(axisPeriod)), '--r','linewidth',2);
+plot(trialPeriods, peridogramGLS10, 'k','linewidth',2);
+plot(axisPeriod, cdfGLS10(indexThresholdMax) * ones(size(axisPeriod)), '--k','linewidth',2);
 theAxis = axis;
 axis([trialPeriods(end),trialPeriods(1),0,theAxis(4)])
 plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':k','linewidth',2);
+plot(trialPeriods(peaksGLS101), peridogramGLS10(peaksGLS101), 'or','linewidth',2);
+plot(trialPeriods(peaksGLS102), peridogramGLS10(peaksGLS102), '+b','linewidth',2);
 box('on')
 set(gca,'xscale','log','linewidth',2,'fontname','times','fontsize',20)
-xlabel('Period (day)','fontname','times','fontsize',20)
+xlabel('Period [day]','fontname','times','fontsize',20)
 ylabel('F-Statistics','fontname','times','fontsize',20)
-legend('GLS 1 frequency periodogram','GLS 10 frequencies periodogram',...
-    'GLS 1 frequency 3\sigma probability','GLS 10 frequencies 3\sigma probability','True period')
-title(ticName,'fontname','times','fontsize',20)
+legend('GLS 10 sines periodogram','3\sigma probability','True period','Significant peaks with CDF', ...
+    'Significant peaks from the periodogram');
+title(targetName,'fontname','times','fontsize',20)
+
+%% Compule Fourier peridogram pure sine + 9 harmonics. Stop at the maximum significant expansion length
+typeOfFourier           = FourierSeriesType.HIGHER_LENGTH;
+gls10MaxComputer        = FourierSeriesPeridodogramLauncher(typeOfFourier, int32(10), ...
+    myGridOfFrequencies, dates, int32(resetEveryCos), int32(numberOfThreads));
+peridogramGLS10Max      = gls10MaxComputer.computePeriodogram(observations);
+cdfGLS10Max             = gls10MaxComputer.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+
+peakExtractorGLS10Max   = SignificantPeakExtractor(peridogramGLS10Max,true);
+% Peaks from the threshold of the CDF
+peaksGLS10Max1          = peakExtractorGLS10Max.getIndicesOfSignificantExtrema(cdfGLS10Max(indexThresholdMax)) + 1;
+% Peaks from the peridogram itself
+peaksGLS10Max2          = peakExtractorGLS10Max.getIndicesOfSignificantExtrema() + 1;
+
+figure(5)
+clf
+set(gcf,'units','normalized','outerposition',[0,0,1,1])
+hold on
+plot(trialPeriods, peridogramGLS10Max, 'k','linewidth',2);
+plot(axisPeriod, cdfGLS10Max(indexThresholdMax) * ones(size(axisPeriod)), '--k','linewidth',2);
+theAxis = axis;
+axis([trialPeriods(end),trialPeriods(1),0,theAxis(4)])
+plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':k','linewidth',2);
+plot(trialPeriods(peaksGLS10Max1), peridogramGLS10Max(peaksGLS10Max1), 'or','linewidth',2);
+plot(trialPeriods(peaksGLS10Max2), peridogramGLS10Max(peaksGLS10Max2), '+b','linewidth',2);
+box('on')
+set(gca,'xscale','log','linewidth',2,'fontname','times','fontsize',20)
+xlabel('Period [day]','fontname','times','fontsize',20)
+ylabel('Ratio of variance','fontname','times','fontsize',20)
+legend('GLS higher significant 10 sines periodogram','3\sigma probability','True period','Significant peaks with CDF', ...
+    'Significant peaks from the periodogram');
+title(targetName,'fontname','times','fontsize',20)
 
 %% GLS : Higher length - 10 frequencies - fluxErrors
 higherLengthType               = FourierSeriesType.HIGHER_LENGTH;
