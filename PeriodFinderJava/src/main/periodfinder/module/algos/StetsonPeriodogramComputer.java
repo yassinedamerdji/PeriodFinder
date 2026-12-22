@@ -224,8 +224,7 @@ abstract class StetsonPeriodogramComputer extends PeriodogramComputer {
         Arrays.fill(theECDF, Double.POSITIVE_INFINITY);
 
         /* Create a copy of the observation */
-        final double[] copyOfObservations = new double[theObservations.length];
-        System.arraycopy(theObservations, 0, copyOfObservations, 0, theObservations.length);
+        final double[][] copyOfObservations = makeCopyOfObservationsForShuffle();
 
         /* Loop over frequencies */
         for (int indexOfFrequency = 0; indexOfFrequency < numberOfTrialFrequencies; indexOfFrequency++) {
@@ -243,12 +242,9 @@ abstract class StetsonPeriodogramComputer extends PeriodogramComputer {
             int iMC = 0;
             while (iMC < numberOfMonteCarloRealizations) {
 
-                final int iMCPlusOne = iMC + 1;
-                final int numberOfCopied = theObservations.length - iMCPlusOne;
-
                 /* Do a complete rotation of the observations */
-                System.arraycopy(copyOfObservations, iMCPlusOne, theObservations, 0, numberOfCopied);
-                System.arraycopy(copyOfObservations, 0, theObservations, numberOfCopied, iMCPlusOne);
+                final int iMCPlusOne = iMC + 1;
+                doObservationShuffle(copyOfObservations, iMCPlusOne);
 
                 final double theDistance = computeObservationPeriodogramValue();
 
@@ -261,7 +257,7 @@ abstract class StetsonPeriodogramComputer extends PeriodogramComputer {
         }
 
         /* Reset the observations to their original state */
-        System.arraycopy(copyOfObservations, 0, theObservations, 0, theObservations.length);
+        resetObservationsForShuffle(copyOfObservations);
     }
 
     /**
