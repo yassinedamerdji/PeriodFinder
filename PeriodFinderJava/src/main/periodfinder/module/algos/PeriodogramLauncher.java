@@ -165,7 +165,7 @@ public abstract class PeriodogramLauncher {
             }
         }
 
-        /* Finally we sort the mcHighestPeakValue to get the CDF */
+        /* Finally we sort in ascending order the mergedECDF */
         Arrays.sort(mergedECDF);
 
         return mergedECDF;
@@ -200,7 +200,7 @@ public abstract class PeriodogramLauncher {
             }
         }
 
-        /* Finally we sort the mcHighestPeakValue to get the CDF */
+        /* Finally we sort in ascending order the mergedECDF */
         Arrays.sort(mergedECDF);
 
         return mergedECDF;
@@ -309,10 +309,10 @@ public abstract class PeriodogramLauncher {
 
         int effectiveNumberOfShuffles = numberOfShuffles;
 
-        if (numberOfShuffles < 0) {
+        if (numberOfShuffles <= 0) {
             return null;
         } else if (numberOfShuffles > inputObservations.length) {
-            effectiveNumberOfShuffles = inputObservations.length;
+            effectiveNumberOfShuffles = inputObservations.length - 1;
         }
 
         // pre-process the observations

@@ -75,14 +75,58 @@ final class AnalysisOfVarianceUnitWeightPeriodogramComputer extends AnalysisOfVa
         for (int iMes = 0; iMes < numberOfObservations; iMes++) {
 
             final double phase = UsefulFunctions.computeFloatingPart(observationDates[iMes] * currentFrequency);
-            int iBin = (int) (phase * numberOfBins);
+            final int iBin = (int) (phase * numberOfBins);
 
-            if (iBin == numberOfBins) {
-                iBin = numberOfBinsMinusOne;
-            }
+            /*
+             * No needed : computeFloatingPart if (iBin == numberOfBins) { iBin =
+             * numberOfBinsMinusOne; }
+             */
 
             indexOfPhaseBins[iMes] = iBin;
             sumOfWeightsPerBin[iBin] += 1;
+        }
+    }
+
+    /**
+     * Loop over frequencies to compute shuffling data ECDF.
+     */
+    @Override
+    protected void loopFrequenciesShuffleECDF() {
+
+        Arrays.fill(theECDF, 0.);
+
+        /* Create a copy of the observation */
+        final double[] copyOfObservations = new double[numberOfObservations];
+        System.arraycopy(theObservations, 0, copyOfObservations, 0, numberOfObservations);
+
+        /* Loop over frequencies */
+        for (int indexOfFrequency = 0; indexOfFrequency < numberOfTrialFrequencies; indexOfFrequency++) {
+
+            currentFrequency = lowestFrequency + (indexOfFrequency + numberOfShiftFrequencies) * stepFrequency;
+            fillIndexOfBins();
+
+            /* Loop over shuffling steps */
+            int iMC = 0;
+            while (iMC < numberOfMonteCarloRealizations) {
+
+                final int iMCPlusOne = iMC + 1;
+                final int numberOfCopied = theObservations.length - iMCPlusOne;
+
+                /* Do a complete rotation of the observations */
+                System.arraycopy(copyOfObservations, iMCPlusOne, theObservations, 0, numberOfCopied);
+                System.arraycopy(copyOfObservations, 0, theObservations, numberOfCopied, iMCPlusOne);
+
+                final double theDistance = computeObservationPeriodogramValue();
+
+                if (theECDF[iMC] < theDistance) {
+                    theECDF[iMC] = theDistance;
+                }
+
+                iMC = iMCPlusOne;
+            }
+
+            /* Reset the observations to their original state */
+            System.arraycopy(copyOfObservations, 0, theObservations, 0, numberOfObservations);
         }
     }
 }

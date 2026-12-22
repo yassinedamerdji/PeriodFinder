@@ -176,9 +176,10 @@ final class ConditionalEntropyPeriodogramComputer extends PeriodogramComputer {
             final double phase = UsefulFunctions.computeFloatingPart(observationDates[iMes] * currentFrequency);
             indexOfPhaseBins[iMes] = (int) (phase * numberOfPhaseBins);
 
-            if (indexOfPhaseBins[iMes] == numberOfPhaseBins) {
-                indexOfPhaseBins[iMes] = numberOfPhaseBinsMinusOne;
-            }
+            /*
+             * Not needed : if (indexOfPhaseBins[iMes] == numberOfPhaseBins) {
+             * indexOfPhaseBins[iMes] = numberOfPhaseBinsMinusOne; }
+             */
         }
     }
 

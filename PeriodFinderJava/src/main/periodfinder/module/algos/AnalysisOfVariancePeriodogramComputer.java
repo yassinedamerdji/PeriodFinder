@@ -191,49 +191,6 @@ abstract class AnalysisOfVariancePeriodogramComputer extends PeriodogramComputer
     }
 
     /**
-     * Loop over frequencies to compute shuffling data ECDF.
-     */
-    @Override
-    protected void loopFrequenciesShuffleECDF() {
-
-        Arrays.fill(theECDF, 0.);
-
-        /* Create a copy of the observation */
-        final double[] copyOfObservations = new double[theObservations.length];
-        System.arraycopy(theObservations, 0, copyOfObservations, 0, theObservations.length);
-
-        /* Loop over frequencies */
-        for (int indexOfFrequency = 0; indexOfFrequency < numberOfTrialFrequencies; indexOfFrequency++) {
-
-            currentFrequency = lowestFrequency + (indexOfFrequency + numberOfShiftFrequencies) * stepFrequency;
-            fillIndexOfBins();
-
-            /* Loop over shuffling steps */
-            int iMC = 0;
-            while (iMC < numberOfMonteCarloRealizations) {
-
-                final int iMCPlusOne = iMC + 1;
-                final int numberOfCopied = theObservations.length - iMCPlusOne;
-
-                /* Do a complete rotation of the observations */
-                System.arraycopy(copyOfObservations, iMCPlusOne, theObservations, 0, numberOfCopied);
-                System.arraycopy(copyOfObservations, 0, theObservations, numberOfCopied, iMCPlusOne);
-
-                final double theDistance = computeObservationPeriodogramValue();
-
-                if (theECDF[iMC] < theDistance) {
-                    theECDF[iMC] = theDistance;
-                }
-
-                iMC = iMCPlusOne;
-            }
-        }
-
-        /* Reset the observations to their original state */
-        System.arraycopy(copyOfObservations, 0, theObservations, 0, theObservations.length);
-    }
-
-    /**
      * Loop over frequencies to compute the ECDF.
      */
     @Override

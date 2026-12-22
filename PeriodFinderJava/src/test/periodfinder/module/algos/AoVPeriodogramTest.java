@@ -140,7 +140,7 @@ public class AoVPeriodogramTest {
         final double[] peridogram3 = theLauncherAoV3.computePeriodogram(observations);
         assertEquals(peridogram3.length, trialFrequencies.length);
 
-        /* Mono-thread with error bars */
+        /* Multi-threads with error bars */
         final AnalysisOfVariancePeriodogramLauncher theLauncherAoV4 = new AnalysisOfVariancePeriodogramLauncher(
                 theFrequencyGrid, NUMBER_OF_BINS, dates, errorBars, numberOfThreads);
         final double[] peridogram4 = theLauncherAoV4.computePeriodogram(observations);
@@ -151,6 +151,68 @@ public class AoVPeriodogramTest {
             assertEquals(peridogram1[index], peridogram2[index], EPSILON);
             assertEquals(peridogram1[index], peridogram3[index], EPSILON);
             assertEquals(peridogram1[index], peridogram4[index], EPSILON);
+        }
+    }
+
+    /**
+     * Test Test ComputeShuffleCDF method
+     */
+    @Test
+    public void testComputeShuffleCDF() throws InterruptedException {
+
+        final int numberOfThreads = 4;
+        final int numberOfMeasurements = 1 << 7;
+        final double stepTime = 1.;
+        final double[] dates = makeDates(numberOfMeasurements, stepTime);
+        final FrequencyGrid theFrequencyGrid = new FrequencyGrid(dates, 1, 1);
+        final double[] trialFrequencies = theFrequencyGrid.getTrialFrequencies();
+        final int indexTrueFrequency = trialFrequencies.length / 2;
+        final double trueFrequency = trialFrequencies[indexTrueFrequency];
+        final double[] observations = makeSine(dates, trueFrequency);
+        final int numberOfObservationsMinusOne = observations.length - 1;
+
+        /* Null case */
+        final AnalysisOfVariancePeriodogramLauncher theLauncherAoV0 = new AnalysisOfVariancePeriodogramLauncher(
+                theFrequencyGrid, NUMBER_OF_BINS, dates);
+        final double[] cdf0 = theLauncherAoV0.computeShuffleECDF(observations, 0);
+        assertEquals(cdf0, null);
+
+        /* Mono-thread */
+        final AnalysisOfVariancePeriodogramLauncher theLauncherAoV1 = new AnalysisOfVariancePeriodogramLauncher(
+                theFrequencyGrid, NUMBER_OF_BINS, dates);
+        final double[] cdf1 = theLauncherAoV1.computeShuffleECDF(observations);
+        assertEquals(cdf1.length, numberOfObservationsMinusOne);
+
+        /* Multi-thread */
+        final AnalysisOfVariancePeriodogramLauncher theLauncherAoV2 = new AnalysisOfVariancePeriodogramLauncher(
+                theFrequencyGrid, NUMBER_OF_BINS, dates, numberOfThreads);
+        final double[] cdf2 = theLauncherAoV2.computeShuffleECDF(observations);
+        assertEquals(cdf2.length, numberOfObservationsMinusOne);
+
+        /* Mono-thread with error bars */
+        final double[] errorBars = new double[numberOfMeasurements];
+        Arrays.fill(errorBars, 1.);
+        final AnalysisOfVariancePeriodogramLauncher theLauncherAoV3 = new AnalysisOfVariancePeriodogramLauncher(
+                theFrequencyGrid, NUMBER_OF_BINS, dates, errorBars);
+        final double[] cdf3 = theLauncherAoV3.computeShuffleECDF(observations);
+        assertEquals(cdf3.length, numberOfObservationsMinusOne);
+
+        /* Multi-threads with error bars */
+        final AnalysisOfVariancePeriodogramLauncher theLauncherAoV4 = new AnalysisOfVariancePeriodogramLauncher(
+                theFrequencyGrid, NUMBER_OF_BINS, dates, errorBars, numberOfThreads);
+        final double[] cdf4 = theLauncherAoV4.computeShuffleECDF(observations);
+        assertEquals(cdf4.length, numberOfObservationsMinusOne);
+
+        /* Mono-thread with more observations */
+        final double[] cdf5 = theLauncherAoV1.computeShuffleECDF(observations, observations.length + 1);
+        assertEquals(cdf5.length, numberOfObservationsMinusOne);
+
+        /* Compare the two periodogram */
+        for (int index = 0; index < numberOfObservationsMinusOne; index++) {
+            assertEquals(cdf1[index], cdf2[index], EPSILON);
+            assertEquals(cdf1[index], cdf3[index], EPSILON);
+            assertEquals(cdf1[index], cdf4[index], EPSILON);
+            assertEquals(cdf1[index], cdf5[index], EPSILON);
         }
     }
 }

@@ -13,14 +13,15 @@ public class PrecomputedTrueAnomalies {
     /** The length of the grid of phases */
     private static final int PHASE_GRID_LENGTH = 1 << 13;
 
-    /** PHASE_GRID_LENGTH - 1 */
-    private static final int PHASE_GRID_LENGTH_MINUS_ONE = PHASE_GRID_LENGTH - 1;
+    // /** PHASE_GRID_LENGTH - 1 */
+    // private static final int PHASE_GRID_LENGTH_MINUS_ONE = PHASE_GRID_LENGTH - 1;
 
     /** The length of the grid of eccentricities */
     private static final int ECCENTRICITY_GRID_LENGTH = 1000;
 
-    /** ECCENTRICITY_GRID_LENGTH - 1 */
-    private static final int ECCENTRICITY_GRID_LENGTH_MINUS_ONE = ECCENTRICITY_GRID_LENGTH - 1;
+    // /** ECCENTRICITY_GRID_LENGTH - 1 */
+    // private static final int ECCENTRICITY_GRID_LENGTH_MINUS_ONE =
+    // ECCENTRICITY_GRID_LENGTH - 1;
 
     /** The matrixes of cos(TrueAnomalies) */
     private final double[][] cosinTrueAnomaliesPlusEccentricity;
@@ -63,15 +64,20 @@ public class PrecomputedTrueAnomalies {
                 theFrequency);
 
         /* This cast is much faster than Math.floor method */
-        int indexOfPhase = (int) (normalizedMeanAnomaly * PHASE_GRID_LENGTH);
-        if (indexOfPhase > PHASE_GRID_LENGTH_MINUS_ONE) {
-            indexOfPhase = PHASE_GRID_LENGTH_MINUS_ONE;
-        }
+        final int indexOfPhase = (int) (normalizedMeanAnomaly * PHASE_GRID_LENGTH);
 
-        int indexOfEccentricity = (int) (theEccentricity * ECCENTRICITY_GRID_LENGTH);
-        if (indexOfEccentricity > ECCENTRICITY_GRID_LENGTH_MINUS_ONE) {
-            indexOfEccentricity = ECCENTRICITY_GRID_LENGTH_MINUS_ONE;
-        }
+        /*
+         * No needed : computeFloatingPart is such that the result is smaller than units
+         * if (indexOfPhase > PHASE_GRID_LENGTH_MINUS_ONE) { indexOfPhase =
+         * PHASE_GRID_LENGTH_MINUS_ONE; }
+         */
+
+        final int indexOfEccentricity = (int) (theEccentricity * ECCENTRICITY_GRID_LENGTH);
+        /*
+         * No needed : computeFloatingPart is such that the result is smaller than units
+         * if (indexOfEccentricity > ECCENTRICITY_GRID_LENGTH_MINUS_ONE) {
+         * indexOfEccentricity = ECCENTRICITY_GRID_LENGTH_MINUS_ONE; }
+         */
 
         theTrigonometricNumber.setCosin(cosinTrueAnomaliesPlusEccentricity[indexOfEccentricity][indexOfPhase]);
         theTrigonometricNumber.setSinus(sinusTrueAnomalies[indexOfEccentricity][indexOfPhase]);

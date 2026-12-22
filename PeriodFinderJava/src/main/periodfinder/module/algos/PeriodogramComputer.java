@@ -142,6 +142,7 @@ abstract class PeriodogramComputer extends Thread {
         theECDF = new double[numberOfMonteCarloRealizations];
         runningMode = COMPUTING_MODE.CDF_SHUFFLES;
         loopFrequenciesShuffleECDF();
+        Arrays.sort(theECDF);
     }
 
     /**
@@ -152,7 +153,8 @@ abstract class PeriodogramComputer extends Thread {
      */
     protected void computeShuffleCDFMultiThreads(final double[] inputObservations, final int numberOfShuffles) {
 
-        theObservations = inputObservations;
+        /* Must create a copy here because we will shuffle the array */
+        theObservations = inputObservations.clone();
         fillObservationStatistics();
         numberOfMonteCarloRealizations = numberOfShuffles;
         theECDF = new double[numberOfMonteCarloRealizations];
@@ -194,7 +196,6 @@ abstract class PeriodogramComputer extends Thread {
     protected void computeWhiteNoiseECDFMultiThreads(final double[][] inputGaussianRandomNumbers) {
 
         computeWhiteNoiseECDF(inputGaussianRandomNumbers);
-        runningMode = COMPUTING_MODE.CDF_WHITE_NOISE;
         start();
     }
 
