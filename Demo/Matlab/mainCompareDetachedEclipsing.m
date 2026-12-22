@@ -274,7 +274,7 @@ clf
 set(gcf,'units','normalized','outerposition',[0,0,1,1])
 hold on
 plot(trialPeriods, aovPeridogram, 'k','linewidth',2);
-plot(axisPeriod, aovCDF(indexThresholdMin) * ones(size(axisPeriod)), '--k','linewidth',2);
+plot(axisPeriod, aovCDF(indexThresholdMax) * ones(size(axisPeriod)), '--k','linewidth',2);
 theAxis = axis;
 axis([trialPeriods(end),trialPeriods(1),0,theAxis(4)])
 plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':k','linewidth',2);
@@ -285,6 +285,36 @@ set(gca,'xscale','log','linewidth',2,'fontname','times','fontsize',20)
 xlabel('Period [day]','fontname','times','fontsize',20)
 ylabel('Entropy','fontname','times','fontsize',20)
 legend('Analysis of Variance periodogram','3\sigma probability','True period','Significant peaks with CDF', ...
+    'Significant peaks from the periodogram');
+title(targetName,'fontname','times','fontsize',20)
+
+%% Compule Stetson peridogram
+stetsonComputer        = StetsonPeriodogramLauncher(myGridOfFrequencies, dates, int32(numberOfThreads));
+stesonPeridogram       = stetsonComputer.computePeriodogram(observations);
+stesonCDF              = stetsonComputer.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+
+peakExtractorStetson   = SignificantPeakExtractor(stesonPeridogram,false);
+% Peaks from the threshold of the CDF
+peaksStetson1          = peakExtractorStetson.getIndicesOfSignificantExtrema(stesonCDF(indexThresholdMin)) + 1;
+% Peaks from the peridogram itself
+peaksStetson2          = peakExtractorStetson.getIndicesOfSignificantExtrema() + 1;
+
+figure(9)
+clf
+set(gcf,'units','normalized','outerposition',[0,0,1,1])
+hold on
+plot(trialPeriods, stesonPeridogram, 'k','linewidth',2);
+plot(axisPeriod, stesonCDF(indexThresholdMin) * ones(size(axisPeriod)), '--k','linewidth',2);
+theAxis = axis;
+axis([trialPeriods(end),trialPeriods(1),0,theAxis(4)])
+plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':k','linewidth',2);
+plot(trialPeriods(peaksStetson1), stesonPeridogram(peaksStetson1), 'or','linewidth',2);
+plot(trialPeriods(peaksStetson2), stesonPeridogram(peaksStetson2), '+b','linewidth',2);
+box('on')
+set(gca,'xscale','log','linewidth',2,'fontname','times','fontsize',20)
+xlabel('Period [day]','fontname','times','fontsize',20)
+ylabel('Entropy','fontname','times','fontsize',20)
+legend('Stetson periodogram','3\sigma probability','True period','Significant peaks with CDF', ...
     'Significant peaks from the periodogram');
 title(targetName,'fontname','times','fontsize',20)
 
