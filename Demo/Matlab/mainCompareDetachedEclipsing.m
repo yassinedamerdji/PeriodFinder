@@ -227,10 +227,10 @@ legend('GLS lower significant 10 sines periodogram','3\sigma probability','True 
 title(targetName,'fontname','times','fontsize',20)
 
 %% Compute the Entropy peridogram
-entropyComputer1        = ConditionalEntropyPeriodogramLauncher(myGridOfFrequencies, ...
+entropyComputer        = ConditionalEntropyPeriodogramLauncher(myGridOfFrequencies, ...
     int32(numberOfPhaseBins), int32(numberOfFluxBins), dates, int32(numberOfThreads));
-entropyPeridogram      = entropyComputer1.computePeriodogram(observations);
-entropyCDF             = entropyComputer1.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+entropyPeridogram      = entropyComputer.computePeriodogram(observations);
+entropyCDF             = entropyComputer.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
 
 peakExtractorEntropy   = SignificantPeakExtractor(entropyPeridogram,false);
 % Peaks from the threshold of the CDF
@@ -254,6 +254,37 @@ set(gca,'xscale','log','linewidth',2,'fontname','times','fontsize',20)
 xlabel('Period [day]','fontname','times','fontsize',20)
 ylabel('Entropy','fontname','times','fontsize',20)
 legend('Entropy periodogram','3\sigma probability','True period','Significant peaks with CDF', ...
+    'Significant peaks from the periodogram');
+title(targetName,'fontname','times','fontsize',20)
+
+%% Compule Analysis of Variance (AoV) peridogram
+aovComputer        = ConditionalEntropyPeriodogramLauncher(myGridOfFrequencies, ...
+    int32(numberOfPhaseBins), dates, int32(numberOfThreads));
+aovPeridogram      = aovComputer.computePeriodogram(observations);
+aovCDF             = aovComputer.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+
+peakExtractorAoV   = SignificantPeakExtractor(aovPeridogram,false);
+% Peaks from the threshold of the CDF
+peaksAoV1          = peakExtractorAoV.getIndicesOfSignificantExtrema(aovCDF(indexThresholdMax)) + 1;
+% Peaks from the peridogram itself
+peaksAoV2          = peakExtractorAoV.getIndicesOfSignificantExtrema() + 1;
+
+figure(8)
+clf
+set(gcf,'units','normalized','outerposition',[0,0,1,1])
+hold on
+plot(trialPeriods, aovPeridogram, 'k','linewidth',2);
+plot(axisPeriod, aovCDF(indexThresholdMin) * ones(size(axisPeriod)), '--k','linewidth',2);
+theAxis = axis;
+axis([trialPeriods(end),trialPeriods(1),0,theAxis(4)])
+plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':k','linewidth',2);
+plot(trialPeriods(peaksAoV1), aovPeridogram(peaksAoV1), 'or','linewidth',2);
+plot(trialPeriods(peaksAoV2), aovPeridogram(peaksAoV2), '+b','linewidth',2);
+box('on')
+set(gca,'xscale','log','linewidth',2,'fontname','times','fontsize',20)
+xlabel('Period [day]','fontname','times','fontsize',20)
+ylabel('Entropy','fontname','times','fontsize',20)
+legend('Analysis of Variance periodogram','3\sigma probability','True period','Significant peaks with CDF', ...
     'Significant peaks from the periodogram');
 title(targetName,'fontname','times','fontsize',20)
 
