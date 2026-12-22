@@ -207,7 +207,7 @@ public class AoVPeriodogramTest {
         final double[] cdf5 = theLauncherAoV1.computeShuffleECDF(observations, observations.length + 1);
         assertEquals(cdf5.length, numberOfObservationsMinusOne);
 
-        /* Compare the two periodogram */
+        /* Compare the CDFs */
         for (int index = 0; index < numberOfObservationsMinusOne; index++) {
             assertEquals(cdf1[index], cdf2[index], EPSILON);
             assertEquals(cdf1[index], cdf3[index], EPSILON);

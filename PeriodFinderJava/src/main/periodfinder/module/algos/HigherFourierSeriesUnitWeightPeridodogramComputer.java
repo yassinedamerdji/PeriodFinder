@@ -59,6 +59,20 @@ final class HigherFourierSeriesUnitWeightPeridodogramComputer extends HigherFour
     }
 
     /**
+     * Shuffle the observations
+     *
+     * @param copyOfObservations : a copy of the observations (and the weights if
+     *                           the computation is weighted).
+     * @param indexShift         : The index of shift when we shuffle (rotate)the
+     *                           observations
+     */
+    @Override
+    protected void doObservationShuffle(final double[][] copyOfObservations, final int indexShift) {
+
+        doObservationShuffleUnitWeight(copyOfObservations, indexShift);
+    }
+
+    /**
      * Fill the Curvature matrix.
      *
      * @param iHarStart : the index of first the harmonic to consider.
@@ -102,6 +116,29 @@ final class HigherFourierSeriesUnitWeightPeridodogramComputer extends HigherFour
         for (int iMC = 0; iMC < numberOfMonteCarloRealizations; iMC++) {
             varianceOfNoises[iMC] = ObservationStatistics.computeVariance(gaussianRandomNumbers[iMC]);
         }
+    }
+
+    /**
+     * Make a copy for observations for shuffle
+     *
+     * @return a copy of the observations (and the weights if the computation is
+     *         weighted).
+     */
+    @Override
+    protected double[][] makeCopyOfObservationsForShuffle() {
+
+        return makeCopyOfObservationsForShuffleUnitWeight();
+    }
+
+    /**
+     * Reset the observations for shuffle
+     *
+     * @param copyOfObservations : a copy of the observations (and the weights if
+     *                           the computation is weighted).
+     */
+    @Override
+    protected void resetObservationsForShuffle(final double[][] copyOfObservations) {
+        resetObservationsForShuffleUnitWeight(copyOfObservations);
     }
 
     /**

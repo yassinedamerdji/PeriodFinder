@@ -64,6 +64,20 @@ final class AnalysisOfVarianceUnitWeightPeriodogramComputer extends AnalysisOfVa
     }
 
     /**
+     * Shuffle the observations
+     *
+     * @param copyOfObservations : a copy of the observations (and the weights if
+     *                           the computation is weighted).
+     * @param indexShift         : The index of shift when we shuffle (rotate)the
+     *                           observations
+     */
+    @Override
+    protected void doObservationShuffle(final double[][] copyOfObservations, final int indexShift) {
+
+        doObservationShuffleUnitWeight(copyOfObservations, indexShift);
+    }
+
+    /**
      * Fill the index of bins.
      */
     @Override
@@ -88,45 +102,25 @@ final class AnalysisOfVarianceUnitWeightPeriodogramComputer extends AnalysisOfVa
     }
 
     /**
-     * Loop over frequencies to compute shuffling data ECDF.
+     * Make a copy for observations for shuffle
+     *
+     * @return a copy of the observations (and the weights if the computation is
+     *         weighted).
      */
     @Override
-    protected void loopFrequenciesShuffleECDF() {
+    protected double[][] makeCopyOfObservationsForShuffle() {
 
-        Arrays.fill(theECDF, 0.);
+        return makeCopyOfObservationsForShuffleUnitWeight();
+    }
 
-        /* Create a copy of the observation */
-        final double[] copyOfObservations = new double[numberOfObservations];
-        System.arraycopy(theObservations, 0, copyOfObservations, 0, numberOfObservations);
-
-        /* Loop over frequencies */
-        for (int indexOfFrequency = 0; indexOfFrequency < numberOfTrialFrequencies; indexOfFrequency++) {
-
-            currentFrequency = lowestFrequency + (indexOfFrequency + numberOfShiftFrequencies) * stepFrequency;
-            fillIndexOfBins();
-
-            /* Loop over shuffling steps */
-            int iMC = 0;
-            while (iMC < numberOfMonteCarloRealizations) {
-
-                final int iMCPlusOne = iMC + 1;
-                final int numberOfCopied = theObservations.length - iMCPlusOne;
-
-                /* Do a complete rotation of the observations */
-                System.arraycopy(copyOfObservations, iMCPlusOne, theObservations, 0, numberOfCopied);
-                System.arraycopy(copyOfObservations, 0, theObservations, numberOfCopied, iMCPlusOne);
-
-                final double theDistance = computeObservationPeriodogramValue();
-
-                if (theECDF[iMC] < theDistance) {
-                    theECDF[iMC] = theDistance;
-                }
-
-                iMC = iMCPlusOne;
-            }
-        }
-
-        /* Reset the observations to their original state */
-        System.arraycopy(copyOfObservations, 0, theObservations, 0, numberOfObservations);
+    /**
+     * Reset the observations for shuffle
+     *
+     * @param copyOfObservations : a copy of the observations (and the weights if
+     *                           the computation is weighted).
+     */
+    @Override
+    protected void resetObservationsForShuffle(final double[][] copyOfObservations) {
+        resetObservationsForShuffleUnitWeight(copyOfObservations);
     }
 }

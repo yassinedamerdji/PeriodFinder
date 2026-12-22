@@ -153,6 +153,20 @@ final class ConditionalEntropyPeriodogramComputer extends PeriodogramComputer {
     }
 
     /**
+     * Shuffle the observations
+     *
+     * @param copyOfObservations : a copy of the observations (and the weights if
+     *                           the computation is weighted).
+     * @param indexShift         : The index of shift when we shuffle (rotate)the
+     *                           observations
+     */
+    @Override
+    protected void doObservationShuffle(final double[][] copyOfObservations, final int indexShift) {
+
+        doObservationShuffleUnitWeight(copyOfObservations, indexShift);
+    }
+
+    /**
      * Fill the index of bins.
      */
     private void fillIndexOfFluxBins(final double[] standardizedObservations) {
@@ -227,8 +241,7 @@ final class ConditionalEntropyPeriodogramComputer extends PeriodogramComputer {
         Arrays.fill(theECDF, Double.POSITIVE_INFINITY);
 
         /* Create a copy of the observation */
-        final double[] copyOfObservations = new double[theObservations.length];
-        System.arraycopy(theObservations, 0, copyOfObservations, 0, theObservations.length);
+        final double[][] copyOfObservations = makeCopyOfObservationsForShuffle();
 
         /* Fill the index of bins of flux once */
         fillIndexOfFluxBins(theObservations);
@@ -243,12 +256,9 @@ final class ConditionalEntropyPeriodogramComputer extends PeriodogramComputer {
             int iMC = 0;
             while (iMC < numberOfMonteCarloRealizations) {
 
-                final int iMCPlusOne = iMC + 1;
-                final int numberOfCopied = theObservations.length - iMCPlusOne;
-
                 /* Do a complete rotation of the observations */
-                System.arraycopy(copyOfObservations, iMCPlusOne, theObservations, 0, numberOfCopied);
-                System.arraycopy(copyOfObservations, 0, theObservations, numberOfCopied, iMCPlusOne);
+                final int iMCPlusOne = iMC + 1;
+                doObservationShuffle(copyOfObservations, iMCPlusOne);
 
                 final double theDistance = computeObservationPeriodogramValue();
 
@@ -261,7 +271,7 @@ final class ConditionalEntropyPeriodogramComputer extends PeriodogramComputer {
         }
 
         /* Reset the observations to their original state */
-        System.arraycopy(copyOfObservations, 0, theObservations, 0, theObservations.length);
+        resetObservationsForShuffle(copyOfObservations);
     }
 
     /**
@@ -284,6 +294,18 @@ final class ConditionalEntropyPeriodogramComputer extends PeriodogramComputer {
     }
 
     /**
+     * Make a copy for observations for shuffle
+     *
+     * @return a copy of the observations (and the weights if the computation is
+     *         weighted).
+     */
+    @Override
+    protected double[][] makeCopyOfObservationsForShuffle() {
+
+        return makeCopyOfObservationsForShuffleUnitWeight();
+    }
+
+    /**
      * Make the Monte-Carlo for a giver frequency.
      */
     @Override
@@ -299,5 +321,16 @@ final class ConditionalEntropyPeriodogramComputer extends PeriodogramComputer {
                 theECDF[iMC] = theDistance;
             }
         }
+    }
+
+    /**
+     * Reset the observations for shuffle
+     *
+     * @param copyOfObservations : a copy of the observations (and the weights if
+     *                           the computation is weighted).
+     */
+    @Override
+    protected void resetObservationsForShuffle(final double[][] copyOfObservations) {
+        resetObservationsForShuffleUnitWeight(copyOfObservations);
     }
 }

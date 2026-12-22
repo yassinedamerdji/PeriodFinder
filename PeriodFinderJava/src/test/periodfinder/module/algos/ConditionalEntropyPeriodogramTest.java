@@ -152,7 +152,7 @@ public class ConditionalEntropyPeriodogramTest {
         final double[] cdf2 = theLauncher2.computeShuffleECDF(observations);
         assertEquals(cdf2.length, numberOfObservationsMinusOne);
 
-        /* Compare the two peridogram */
+        /* Compare the CDFs */
         for (int index = 0; index < numberOfObservationsMinusOne; index++) {
             assertEquals(cdf1[index], cdf2[index], EPSILON);
         }

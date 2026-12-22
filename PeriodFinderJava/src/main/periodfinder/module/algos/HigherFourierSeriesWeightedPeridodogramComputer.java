@@ -64,6 +64,20 @@ final class HigherFourierSeriesWeightedPeridodogramComputer extends HigherFourie
     }
 
     /**
+     * Shuffle the observations
+     *
+     * @param copyOfObservations : a copy of the observations (and the weights if
+     *                           the computation is weighted).
+     * @param indexShift         : The index of shift when we shuffle (rotate)the
+     *                           observations
+     */
+    @Override
+    protected void doObservationShuffle(final double[][] copyOfObservations, final int indexShift) {
+
+        doObservationShuffleWeighted(copyOfObservations, normalizedWeights, indexShift);
+    }
+
+    /**
      * Fill the Curvature matrix.
      *
      * @param iHarStart : the index of first the harmonic to consider.
@@ -108,6 +122,29 @@ final class HigherFourierSeriesWeightedPeridodogramComputer extends HigherFourie
             varianceOfNoises[iMC] = ObservationStatistics.computeVariance(normalizedWeights,
                     gaussianRandomNumbers[iMC]);
         }
+    }
+
+    /**
+     * Make a copy for observations for shuffle
+     *
+     * @return a copy of the observations (and the weights if the computation is
+     *         weighted).
+     */
+    @Override
+    protected double[][] makeCopyOfObservationsForShuffle() {
+
+        return makeCopyOfObservationsForShuffleWeighted(normalizedWeights);
+    }
+
+    /**
+     * Reset the observations for shuffle
+     *
+     * @param copyOfObservations : a copy of the observations (and the weights if
+     *                           the computation is weighted).
+     */
+    @Override
+    protected void resetObservationsForShuffle(final double[][] copyOfObservations) {
+        resetObservationsForShuffleWeighted(copyOfObservations, normalizedWeights);
     }
 
     /**

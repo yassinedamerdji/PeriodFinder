@@ -328,10 +328,7 @@ public class FixedFourierSeriesPeriodogramTest {
         final double[] cdf8 = theLauncherLeastSquares8.computeShuffleECDF(observations);
         assertEquals(cdf8.length, numberOfObservationsMinusOne);
 
-        /*
-         * Compare the two peridograms: skip the true frequency because the value is
-         * very large
-         */
+        /* Compare the CDFs */
         for (int index = 0; index < numberOfObservationsMinusOne; index++) {
             assertEquals(cdf4[index], cdf5[index], EPSILON);
             assertEquals(cdf4[index], cdf7[index], EPSILON);

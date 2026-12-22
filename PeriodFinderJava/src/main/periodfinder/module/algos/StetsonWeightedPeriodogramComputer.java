@@ -65,4 +65,41 @@ final class StetsonWeightedPeriodogramComputer extends StetsonPeriodogramCompute
 
         return computePeriodogramValueWeighted(theObservations, squareErrorBars, q90InterquantileObservations);
     }
+
+    /**
+     * Shuffle the observations
+     *
+     * @param copyOfObservations : a copy of the observations (and the weights if
+     *                           the computation is weighted).
+     * @param indexShift         : The index of shift when we shuffle (rotate)the
+     *                           observations
+     */
+    @Override
+    protected void doObservationShuffle(final double[][] copyOfObservations, final int indexShift) {
+
+        doObservationShuffleWeighted(copyOfObservations, squareErrorBars, indexShift);
+    }
+
+    /**
+     * Make a copy for observations for shuffle
+     *
+     * @return a copy of the observations (and the weights if the computation is
+     *         weighted).
+     */
+    @Override
+    protected double[][] makeCopyOfObservationsForShuffle() {
+
+        return makeCopyOfObservationsForShuffleWeighted(squareErrorBars);
+    }
+
+    /**
+     * Reset the observations for shuffle
+     *
+     * @param copyOfObservations : a copy of the observations (and the weights if
+     *                           the computation is weighted).
+     */
+    @Override
+    protected void resetObservationsForShuffle(final double[][] copyOfObservations) {
+        resetObservationsForShuffleWeighted(copyOfObservations, squareErrorBars);
+    }
 }

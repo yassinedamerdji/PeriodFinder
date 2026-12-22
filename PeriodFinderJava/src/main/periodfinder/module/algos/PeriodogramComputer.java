@@ -200,6 +200,52 @@ abstract class PeriodogramComputer extends Thread {
     }
 
     /**
+     * Shuffle the observations
+     *
+     * @param copyOfObservations : a copy of the observations (and the weights if
+     *                           the computation is weighted).
+     * @param indexShift         : The index of shift when we shuffle (rotate)the
+     *                           observations
+     */
+    protected abstract void doObservationShuffle(final double[][] copyOfObservations, final int indexShift);
+
+    /**
+     * Shuffle the observations
+     *
+     * @param copyOfObservations : a copy of the observations (and the weights if
+     *                           the computation is weighted).
+     * @param indexShift         : The index of shift when we shuffle (rotate)the
+     *                           observations
+     */
+    protected final void doObservationShuffleUnitWeight(final double[][] copyOfObservations, final int indexShift) {
+
+        final int numberOfCopied = theObservations.length - indexShift;
+
+        System.arraycopy(copyOfObservations[0], indexShift, theObservations, 0, numberOfCopied);
+        System.arraycopy(copyOfObservations[0], 0, theObservations, numberOfCopied, indexShift);
+    }
+
+    /**
+     * Shuffle the observations
+     *
+     * @param copyOfObservations : a copy of the observations (and the weights if
+     *                           the computation is weighted).
+     * @param weights            : the weights.
+     * @param indexShift         : The index of shift when we shuffle (rotate)the
+     *                           observations
+     */
+    protected final void doObservationShuffleWeighted(final double[][] copyOfObservations, final double[] weights,
+            final int indexShift) {
+
+        final int numberOfCopied = theObservations.length - indexShift;
+
+        System.arraycopy(copyOfObservations[0], indexShift, theObservations, 0, numberOfCopied);
+        System.arraycopy(copyOfObservations[0], 0, theObservations, numberOfCopied, indexShift);
+        System.arraycopy(copyOfObservations[1], indexShift, weights, 0, numberOfCopied);
+        System.arraycopy(copyOfObservations[1], 0, weights, numberOfCopied, indexShift);
+    }
+
+    /**
      * Fill the statistics related to the observations
      */
     protected abstract void fillObservationStatistics();
@@ -243,9 +289,82 @@ abstract class PeriodogramComputer extends Thread {
     protected abstract void loopFrequenciesWhiteNoiseECDF();
 
     /**
+     * Make a copy for observations for shuffle
+     *
+     * @return a copy of the observations (and the weights if the computation is
+     *         weighted).
+     */
+    protected abstract double[][] makeCopyOfObservationsForShuffle();
+
+    /**
+     * Make a copy for observations for shuffle
+     *
+     * @return a copy of the observations (and the weights if the computation is
+     *         weighted).
+     */
+    protected final double[][] makeCopyOfObservationsForShuffleUnitWeight() {
+
+        /* Create a copy of the observation */
+        final double[][] copyOfObservations = new double[1][numberOfObservations];
+        System.arraycopy(theObservations, 0, copyOfObservations[0], 0, numberOfObservations);
+
+        return copyOfObservations;
+    }
+
+    /**
+     * Make a copy for observations for shuffle
+     *
+     * @param weights : the weights
+     *
+     * @return a copy of the observations (and the weights if the computation is
+     *         weighted).
+     */
+    protected final double[][] makeCopyOfObservationsForShuffleWeighted(final double[] weights) {
+
+        /* Create a copy of the observation */
+        final double[][] copyOfObservations = new double[2][numberOfObservations];
+        System.arraycopy(theObservations, 0, copyOfObservations[0], 0, numberOfObservations);
+        System.arraycopy(weights, 0, copyOfObservations[1], 0, numberOfObservations);
+
+        return copyOfObservations;
+    }
+
+    /**
      * Make the Monte-Carlo for a giver frequency.
      */
     protected abstract void makeMonteCarlo();
+
+    /**
+     * Reset the observations for shuffle
+     *
+     * @param copyOfObservations : a copy of the observations (and the weights if
+     *                           the computation is weighted).
+     */
+    protected abstract void resetObservationsForShuffle(final double[][] copyOfObservations);
+
+    /**
+     * Reset the observations for shuffle
+     *
+     * @param copyOfObservations : a copy of the observations (and the weights if
+     *                           the computation is weighted).
+     */
+    protected final void resetObservationsForShuffleUnitWeight(final double[][] copyOfObservations) {
+        System.arraycopy(copyOfObservations[0], 0, theObservations, 0, numberOfObservations);
+    }
+
+    /**
+     * Reset the observations for shuffle
+     *
+     * @param copyOfObservations : a copy of the observations (and the weights if
+     *                           the computation is weighted).
+     *
+     * @param weights            : the weights.
+     */
+    protected final void resetObservationsForShuffleWeighted(final double[][] copyOfObservations,
+            final double[] weights) {
+        System.arraycopy(copyOfObservations[0], 0, theObservations, 0, numberOfObservations);
+        System.arraycopy(copyOfObservations[1], 0, weights, 0, numberOfObservations);
+    }
 
     /**
      * The thread run method.
