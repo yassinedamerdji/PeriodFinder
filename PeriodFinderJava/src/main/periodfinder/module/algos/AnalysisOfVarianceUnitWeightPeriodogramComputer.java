@@ -124,9 +124,9 @@ final class AnalysisOfVarianceUnitWeightPeriodogramComputer extends AnalysisOfVa
 
                 iMC = iMCPlusOne;
             }
-
-            /* Reset the observations to their original state */
-            System.arraycopy(copyOfObservations, 0, theObservations, 0, numberOfObservations);
         }
+
+        /* Reset the observations to their original state */
+        System.arraycopy(copyOfObservations, 0, theObservations, 0, numberOfObservations);
     }
 }

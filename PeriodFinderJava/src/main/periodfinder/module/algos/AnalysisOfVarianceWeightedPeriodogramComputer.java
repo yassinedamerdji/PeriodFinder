@@ -42,7 +42,8 @@ final class AnalysisOfVarianceWeightedPeriodogramComputer extends AnalysisOfVari
         super(inputNumberOfBins, inputObservationDates, inputLowestFrequency, inputStepFrequency,
                 inputNumberOfShiftFrequencies, inputNumberOfTrialFrequencies);
 
-        weights = inputWeights;
+        /* Need to clone it because the shuffle ECDFs in multi-thread will modify it. */
+        weights = inputWeights.clone();
     }
 
     /**
@@ -134,10 +135,10 @@ final class AnalysisOfVarianceWeightedPeriodogramComputer extends AnalysisOfVari
 
                 iMC = iMCPlusOne;
             }
-
-            /* Reset the observations to their original state */
-            System.arraycopy(copyOfObservations, 0, theObservations, 0, numberOfObservations);
-            System.arraycopy(copyOfWeights, 0, weights, 0, numberOfObservations);
         }
+
+        /* Reset the observations to their original state */
+        System.arraycopy(copyOfObservations, 0, theObservations, 0, numberOfObservations);
+        System.arraycopy(copyOfWeights, 0, weights, 0, numberOfObservations);
     }
 }

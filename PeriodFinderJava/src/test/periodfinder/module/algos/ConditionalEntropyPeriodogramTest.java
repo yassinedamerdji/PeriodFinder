@@ -116,4 +116,45 @@ public class ConditionalEntropyPeriodogramTest {
             assertEquals(peridogram1[index], peridogram2[index], EPSILON);
         }
     }
+
+    /**
+     * Test Test ComputeShuffleCDF method
+     */
+    @Test
+    public void testComputeShuffleCDF() throws InterruptedException {
+
+        final int numberOfThreads = 4;
+        final int numberOfMeasurements = 1 << 7;
+        final double stepTime = 1.;
+        final double[] dates = makeDates(numberOfMeasurements, stepTime);
+        final FrequencyGrid theFrequencyGrid = new FrequencyGrid(dates, 1, 1);
+        final double[] trialFrequencies = theFrequencyGrid.getTrialFrequencies();
+        final int indexTrueFrequency = trialFrequencies.length / 2;
+        final double trueFrequency = trialFrequencies[indexTrueFrequency];
+        final double[] observations = makeSine(dates, trueFrequency);
+        final int numberOfObservationsMinusOne = observations.length - 1;
+
+        /* Null case */
+        final ConditionalEntropyPeriodogramLauncher theLauncher0 = new ConditionalEntropyPeriodogramLauncher(
+                theFrequencyGrid, NUMBER_OF_PHASE_BINS, NUMBER_OF_FLUX_BINS, dates);
+        final double[] cdf0 = theLauncher0.computeShuffleECDF(observations, 0);
+        assertEquals(cdf0, null);
+
+        /* Mono-thread */
+        final ConditionalEntropyPeriodogramLauncher theLauncher1 = new ConditionalEntropyPeriodogramLauncher(
+                theFrequencyGrid, NUMBER_OF_PHASE_BINS, NUMBER_OF_FLUX_BINS, dates);
+        final double[] cdf1 = theLauncher1.computeShuffleECDF(observations);
+        assertEquals(cdf1.length, numberOfObservationsMinusOne);
+
+        /* Multi-thread */
+        final ConditionalEntropyPeriodogramLauncher theLauncher2 = new ConditionalEntropyPeriodogramLauncher(
+                theFrequencyGrid, NUMBER_OF_PHASE_BINS, NUMBER_OF_FLUX_BINS, dates, numberOfThreads);
+        final double[] cdf2 = theLauncher2.computeShuffleECDF(observations);
+        assertEquals(cdf2.length, numberOfObservationsMinusOne);
+
+        /* Compare the two peridogram */
+        for (int index = 0; index < numberOfObservationsMinusOne; index++) {
+            assertEquals(cdf1[index], cdf2[index], EPSILON);
+        }
+    }
 }
