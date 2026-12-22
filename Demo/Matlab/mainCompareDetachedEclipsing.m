@@ -194,40 +194,37 @@ legend('GLS higher significant 10 sines periodogram','3\sigma probability','True
     'Significant peaks from the periodogram');
 title(targetName,'fontname','times','fontsize',20)
 
-%% GLS : Higher length - 10 frequencies - fluxErrors
-higherLengthType               = FourierSeriesType.HIGHER_LENGTH;
-gls10HigherComputerFluxError   = FourierSeriesPeridodogramLauncher(higherLengthType, int32(10), ...
-    myGridOfFrequencies, dates, errorBars, int32(resetEveryCos), int32(numberOfThreads));
-fluxErrorPeridogramGLS10Higher = gls10HigherComputerFluxError.computePeriodogram(observations);
-fluxErrorCdfGLS10Higher        = gls10HigherComputerFluxError.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+%% Compule Fourier peridogram pure sine + 9 harmonics. Stop at the minimum significant expansion length
+typeOfFourier           = FourierSeriesType.LOWER_LENGTH;
+gls10MinComputer        = FourierSeriesPeridodogramLauncher(typeOfFourier, int32(10), ...
+    myGridOfFrequencies, dates, int32(resetEveryCos), int32(numberOfThreads));
+peridogramGLS10Min      = gls10MinComputer.computePeriodogram(observations);
+cdfGLS10Min             = gls10MinComputer.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
 
-%% GLS : Lower length - 10 frequencies - fluxErrors
-lowerLengthType                = FourierSeriesType.LOWER_LENGTH;
-gls10LowerComputerFluxError    = FourierSeriesPeridodogramLauncher(lowerLengthType, int32(10), ...
-    myGridOfFrequencies, dates, errorBars, int32(resetEveryCos), int32(numberOfThreads));
-fluxErrorPeridogramGLS10Lower  = gls10LowerComputerFluxError.computePeriodogram(observations);
-fluxErrorCdfGLS10Lower         = gls10LowerComputerFluxError.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+peakExtractorGLS10Min   = SignificantPeakExtractor(peridogramGLS10Min,true);
+% Peaks from the threshold of the CDF
+peaksGLS10Min1          = peakExtractorGLS10Min.getIndicesOfSignificantExtrema(cdfGLS10Min(indexThresholdMax)) + 1;
+% Peaks from the peridogram itself
+peaksGLS10Min2          = peakExtractorGLS10Min.getIndicesOfSignificantExtrema() + 1;
 
-figure(5)
+figure(6)
 clf
 set(gcf,'units','normalized','outerposition',[0,0,1,1])
 hold on
-plot(trialPeriods, fluxErrorPeridogramGLS10, 'r','linewidth',2);
-plot(trialPeriods, fluxErrorPeridogramGLS10Higher, 'g','linewidth',2);
-plot(trialPeriods, fluxErrorPeridogramGLS10Lower, 'y','linewidth',2);
-plot(axisPeriod, fluxErrorCdfGLS10(indexThreshold) * ones(size(axisPeriod)), '--r','linewidth',2);
-plot(axisPeriod, fluxErrorCdfGLS10Higher(indexThreshold) * ones(size(axisPeriod)), '--g','linewidth',2);
-plot(axisPeriod, fluxErrorCdfGLS10Lower(indexThreshold) * ones(size(axisPeriod)), '--y','linewidth',2);
+plot(trialPeriods, peridogramGLS10Min, 'k','linewidth',2);
+plot(axisPeriod, cdfGLS10Min(indexThresholdMax) * ones(size(axisPeriod)), '--k','linewidth',2);
 theAxis = axis;
 axis([trialPeriods(end),trialPeriods(1),0,theAxis(4)])
 plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':k','linewidth',2);
+plot(trialPeriods(peaksGLS10Min1), peridogramGLS10Min(peaksGLS10Min1), 'or','linewidth',2);
+plot(trialPeriods(peaksGLS10Min2), peridogramGLS10Min(peaksGLS10Min2), '+b','linewidth',2);
 box('on')
 set(gca,'xscale','log','linewidth',2,'fontname','times','fontsize',20)
-xlabel('Period (day)','fontname','times','fontsize',20)
-ylabel('F-Statistics','fontname','times','fontsize',20)
-legend('GLS 10 fixed frequencies periodogram','GLS Higher limit 10 frequencies periodogram','GLS Lower limit 10 frequencies periodogram',...
-    'GLS 10 fixed frequencies 3\sigma probability','GLS Higher limit 10 frequencies 3\sigma probability','GLS Lower limit 10 frequencies 3\sigma probability','True period')
-title(ticName,'fontname','times','fontsize',20)
+xlabel('Period [day]','fontname','times','fontsize',20)
+ylabel('Ratio of variance','fontname','times','fontsize',20)
+legend('GLS lower significant 10 sines periodogram','3\sigma probability','True period','Significant peaks with CDF', ...
+    'Significant peaks from the periodogram');
+title(targetName,'fontname','times','fontsize',20)
 
 %% Plot CDFs
 figure(6)

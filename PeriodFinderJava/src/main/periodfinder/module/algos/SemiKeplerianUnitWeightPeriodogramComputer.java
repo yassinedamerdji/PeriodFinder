@@ -7,6 +7,8 @@ import periodfinder.module.tools.UsefulFunctions;
 /**
  * This class implements the semi Keplerian peridogram.
  *
+ * Damerdji et al. 2027 (https://arxiv.org/pdf/2612.07386)
+ *
  * @author Y. Damerdji
  */
 final class SemiKeplerianUnitWeightPeriodogramComputer extends FixedFourierSeriesUnitWeightPeridodogramComputer {

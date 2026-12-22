@@ -10,7 +10,7 @@ import periodfinder.module.kepler.PrecomputedTrueAnomalies;
  * This is the entry point to select and launch the periodogram of ECDF
  * computation.
  *
- * Damerdji et al. 2027
+ * Damerdji et al. 2027 (https://arxiv.org/pdf/2612.07386)
  *
  * @author Y. Damerdji
  */
