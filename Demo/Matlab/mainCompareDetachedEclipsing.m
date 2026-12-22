@@ -252,7 +252,7 @@ entropyCDF2            = entropyComputer.computeShuffleECDF(observations);
 peakExtractorEntropy   = SignificantPeakExtractor(entropyPeridogram,false);
 % Peaks from the threshold of the white noise CDF
 peaksEntropy1          = peakExtractorEntropy.getIndicesOfSignificantExtrema(entropyCDF1(indexThresholdMin1)) + 1;
-% Peaks from the peridogram itself
+% Peaks from the threshold of the shuffle CDF
 peaksEntropy2          = peakExtractorEntropy.getIndicesOfSignificantExtrema(entropyCDF2(indexThresholdMin2)) + 1;
 
 figure(7)
@@ -279,20 +279,22 @@ title(targetName,'fontname','times','fontsize',20)
 aovComputer        = AnalysisOfVariancePeriodogramLauncher(myGridOfFrequencies, ...
     int32(numberOfPhaseBins), dates, int32(numberOfThreads));
 aovPeridogram      = aovComputer.computePeriodogram(observations);
-aovCDF             = aovComputer.computeWhiteNoiseECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+aovCDF1            = aovComputer.computeWhiteNoiseECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+aovCDF2            = aovComputer.computeShuffleECDF(observations);
 
 peakExtractorAoV   = SignificantPeakExtractor(aovPeridogram,true);
-% Peaks from the threshold of the CDF
-peaksAoV1          = peakExtractorAoV.getIndicesOfSignificantExtrema(aovCDF(indexThresholdMax)) + 1;
-% Peaks from the peridogram itself
-peaksAoV2          = peakExtractorAoV.getIndicesOfSignificantExtrema() + 1;
+% Peaks from the threshold of the white noise CDF
+peaksAoV1          = peakExtractorAoV.getIndicesOfSignificantExtrema(aovCDF1(indexThresholdMax1)) + 1;
+% Peaks from the threshold of the shuffle CDF
+peaksAoV2          = peakExtractorAoV.getIndicesOfSignificantExtrema(aovCDF2(indexThresholdMax2)) + 1;
 
 figure(8)
 clf
 set(gcf,'units','normalized','outerposition',[0,0,1,1])
 hold on
 plot(trialPeriods, aovPeridogram, 'k','linewidth',2);
-plot(axisPeriod, aovCDF(indexThresholdMax) * ones(size(axisPeriod)), '--k','linewidth',2);
+plot(axisPeriod, aovCDF1(indexThresholdMax1) * ones(size(axisPeriod)), '--k','linewidth',2);
+plot(axisPeriod, aovCDF2(indexThresholdMax2) * ones(size(axisPeriod)), '-.k','linewidth',2);
 theAxis = axis;
 axis([trialPeriods(end),trialPeriods(1),0,theAxis(4)])
 plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':k','linewidth',2);
@@ -302,27 +304,29 @@ box('on')
 set(gca,'xscale','log','linewidth',2,'fontname','times','fontsize',20)
 xlabel('Period [day]','fontname','times','fontsize',20)
 ylabel('Entropy','fontname','times','fontsize',20)
-legend('Analysis of Variance periodogram','3\sigma probability','True period','Significant peaks with CDF', ...
-    'Significant peaks from the periodogram');
+legend('Analysis of Variance periodogram','3\sigma probability (Gaussian noise)','95% probability (Shuffling)',...
+'True period','Significant peaks with Gaussian noise CDF', 'Significant peaks with shiffle CDF');
 title(targetName,'fontname','times','fontsize',20)
 
 %% Compule Stetson peridogram
 stetsonComputer        = StetsonPeriodogramLauncher(myGridOfFrequencies, dates, int32(numberOfThreads));
 stesonPeridogram       = stetsonComputer.computePeriodogram(observations);
-stesonCDF              = stetsonComputer.computeWhiteNoiseECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+stesonCDF1             = stetsonComputer.computeWhiteNoiseECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+stesonCDF2             = stetsonComputer.computeShuffleECDF(observations);
 
 peakExtractorStetson   = SignificantPeakExtractor(stesonPeridogram,false);
-% Peaks from the threshold of the CDF
-peaksStetson1          = peakExtractorStetson.getIndicesOfSignificantExtrema(stesonCDF(indexThresholdMin)) + 1;
-% Peaks from the peridogram itself
-peaksStetson2          = peakExtractorStetson.getIndicesOfSignificantExtrema() + 1;
+% Peaks from the threshold of the white noise CDF
+peaksStetson1          = peakExtractorStetson.getIndicesOfSignificantExtrema(stesonCDF1(indexThresholdMin1)) + 1;
+% Peaks from the threshold of the shuffle CDF
+peaksStetson2          = peakExtractorStetson.getIndicesOfSignificantExtrema(stesonCDF2(indexThresholdMin2)) + 1;
 
 figure(9)
 clf
 set(gcf,'units','normalized','outerposition',[0,0,1,1])
 hold on
 plot(trialPeriods, stesonPeridogram, 'k','linewidth',2);
-plot(axisPeriod, stesonCDF(indexThresholdMin) * ones(size(axisPeriod)), '--k','linewidth',2);
+plot(axisPeriod, stesonCDF1(indexThresholdMin1) * ones(size(axisPeriod)), '--k','linewidth',2);
+plot(axisPeriod, stesonCDF2(indexThresholdMin2) * ones(size(axisPeriod)), '-.k','linewidth',2);
 theAxis = axis;
 axis([trialPeriods(end),trialPeriods(1),0,theAxis(4)])
 plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':k','linewidth',2);
@@ -332,7 +336,7 @@ box('on')
 set(gca,'xscale','log','linewidth',2,'fontname','times','fontsize',20)
 xlabel('Period [day]','fontname','times','fontsize',20)
 ylabel('Entropy','fontname','times','fontsize',20)
-legend('Stetson periodogram','3\sigma probability','True period','Significant peaks with CDF', ...
-    'Significant peaks from the periodogram');
+legend('Stetson periodogram','3\sigma probability (Gaussian noise)','95% probability (Shuffling)',...
+'True period','Significant peaks with Gaussian noise CDF', 'Significant peaks with shiffle CDF');
 title(targetName,'fontname','times','fontsize',20)
 
