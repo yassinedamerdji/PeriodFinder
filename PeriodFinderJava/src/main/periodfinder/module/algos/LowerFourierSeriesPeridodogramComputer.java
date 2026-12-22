@@ -3,9 +3,11 @@ package periodfinder.module.algos;
 import periodfinder.module.tools.UsefulFunctions;
 
 /**
- * This class implements the least square periodogram following : Heck, A.;
- * Manfroid, J.; Mersch, G., 1985, A&AS, 59, 63. Reinvented by Zechmeister and
- * Kurster 2009.
+ * This class implements the least square periodogram following :
+ *
+ * Heck, A.; Manfroid, J.; Mersch, G., 1985, A&AS, 59, 63.
+ *
+ * Reinvented by Zechmeister and Kurster 2009A%26A...496..577Z.
  *
  * @author Y. Damerdji
  */

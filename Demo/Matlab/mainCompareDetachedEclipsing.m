@@ -258,12 +258,12 @@ legend('Entropy periodogram','3\sigma probability','True period','Significant pe
 title(targetName,'fontname','times','fontsize',20)
 
 %% Compule Analysis of Variance (AoV) peridogram
-aovComputer        = ConditionalEntropyPeriodogramLauncher(myGridOfFrequencies, ...
+aovComputer        = AnalysisOfVariancePeriodogramLauncher(myGridOfFrequencies, ...
     int32(numberOfPhaseBins), dates, int32(numberOfThreads));
 aovPeridogram      = aovComputer.computePeriodogram(observations);
 aovCDF             = aovComputer.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
 
-peakExtractorAoV   = SignificantPeakExtractor(aovPeridogram,false);
+peakExtractorAoV   = SignificantPeakExtractor(aovPeridogram,true);
 % Peaks from the threshold of the CDF
 peaksAoV1          = peakExtractorAoV.getIndicesOfSignificantExtrema(aovCDF(indexThresholdMax)) + 1;
 % Peaks from the peridogram itself

@@ -13,7 +13,7 @@ import periodfinder.module.tools.UsefulFunctions;
  *
  * Heck, A.; Manfroid, J.; Mersch, G., 1985, A&AS, 59, 63.
  *
- * Reinvented by Zechmeister and Kurster 2009.
+ * Reinvented by Zechmeister and Kurster 2009A%26A...496..577Z.
  *
  * @author Y. Damerdji
  */
