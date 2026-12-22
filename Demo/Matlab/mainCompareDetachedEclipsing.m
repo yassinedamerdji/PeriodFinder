@@ -36,13 +36,17 @@ randomSeed          = 0;
 % The number of noise realisations to compute Empirical Cumulative Distriution Functions (ECDF)
 numberOfMonteCarloRealisations = 100;
 % The probability threshold when the peridogram maximizes
-thresholdMax        = erf(3 / sqrt(2));
-% The index of the probability threshold in ECDF functions
-indexThresholdMax   = floor(thresholdMax * numberOfMonteCarloRealisations) + 1; % +1 for matlab
+thresholdMax1       = erf(3 / sqrt(2));
+% The index of the probability threshold in white noise ECDF functions
+indexThresholdMax1  = floor(thresholdMax1 * numberOfMonteCarloRealisations) + 1; % +1 for matlab
+% The probability threshold when the peridogram maximizes
+thresholdMax2       = 0.95;
 % The probability threshold when the peridogram minimizes
-thresholdMin        = 1. - thresholdMax;
+thresholdMin1       = 1. - thresholdMax1;
 % The index of the probability threshold in ECDF functions
-indexThresholdMin   = floor(thresholdMin * numberOfMonteCarloRealisations) + 1;
+indexThresholdMin1  = floor(thresholdMin1 * numberOfMonteCarloRealisations) + 1; % +1 for matlab
+% The probability threshold when the peridogram maximizes
+thresholdMin2       = 0.05;
 % The number of phase bins in AoV and Entropy peridograms
 numberOfPhaseBins   = 10;
 % The number of flux bins in the Entropy peridograms
@@ -63,6 +67,10 @@ goodData     = isfinite(dates) & isfinite(observations) & isfinite(errorBars);
 dates        = dates(goodData);
 observations = observations(goodData);
 errorBars    = errorBars(goodData);
+
+% The index of the probability threshold in shuffle ECDF functions
+indexThresholdMax2  = floor(thresholdMax2 * (length(dates) - 1));
+indexThresholdMin2  = floor(thresholdMin2 * (length(dates) - 1));
 
 %% Plot the light curve as function of time
 figure(1)
@@ -104,20 +112,22 @@ fixedLengthType     = FourierSeriesType.FIXED_LENGTH;
 gls1Computer        = FourierSeriesPeridodogramLauncher(fixedLengthType, int32(1), ...
     myGridOfFrequencies, dates, int32(resetEveryCos), int32(numberOfThreads));
 peridogramGLS1      = gls1Computer.computePeriodogram(observations);
-cdfGLS1             = gls1Computer.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+cdfGLS11            = gls1Computer.computeWhiteNoiseECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+cdfGLS12            = gls1Computer.computeShuffleECDF(observations);
 
 peakExtractorGLS    = SignificantPeakExtractor(peridogramGLS1,true);
-% Peaks from the threshold of the CDF
-peaksGLS11          = peakExtractorGLS.getIndicesOfSignificantExtrema(cdfGLS1(indexThresholdMax)) + 1; %+1 for matlab
-% Peaks from the peridogram itself
-peaksGLS12          = peakExtractorGLS.getIndicesOfSignificantExtrema() + 1;
+% Peaks from the threshold of the white noise CDF
+peaksGLS11          = peakExtractorGLS.getIndicesOfSignificantExtrema(cdfGLS11(indexThresholdMax1));
+% Peaks from the threshold of the shuffle CDF
+peaksGLS12          = peakExtractorGLS.getIndicesOfSignificantExtrema(cdfGLS12(indexThresholdMax2));
 
 figure(3)
 clf
 set(gcf,'units','normalized','outerposition',[0,0,1,1])
 hold on
 plot(trialPeriods, peridogramGLS1, 'k','linewidth',2);
-plot(axisPeriod, cdfGLS1(indexThresholdMax) * ones(size(axisPeriod)), '--k','linewidth',2);
+plot(axisPeriod, cdfGLS11(indexThresholdMax1) * ones(size(axisPeriod)),'--k')
+plot(axisPeriod, cdfGLS12(indexThresholdMax2) * ones(size(axisPeriod)),'-.k')
 theAxis = axis;
 axis([trialPeriods(end),trialPeriods(1),0,theAxis(4)])
 plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':k','linewidth',2);
@@ -127,28 +137,30 @@ box('on')
 set(gca,'xscale','log','linewidth',2,'fontname','times','fontsize',20)
 xlabel('Period [day]','fontname','times','fontsize',20)
 ylabel('F-Statistics','fontname','times','fontsize',20)
-legend('GLS periodogram','3\sigma probability','True period','Significant peaks with CDF', ...
-    'Significant peaks from the periodogram');
+legend('GLS periodogram','3\sigma probability (Gaussian noise)','95% probability (Shuffling)',...
+'True period','Significant peaks with Gaussian noise CDF', 'Significant peaks with shiffle CDF');
 title(targetName,'fontname','times','fontsize',20)
 
 %% Compule Fourier peridogram (pure sine + 9 harmonics)
 gls10Computer        = FourierSeriesPeridodogramLauncher(fixedLengthType, int32(10), ...
     myGridOfFrequencies, dates, int32(resetEveryCos), int32(numberOfThreads));
 peridogramGLS10      = gls10Computer.computePeriodogram(observations);
-cdfGLS10             = gls10Computer.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+cdfGLS101            = gls10Computer.computeWhiteNoiseECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+cdfGLS102            = gls10Computer.computeShuffleECDF(observations);
 
 peakExtractorGLS10   = SignificantPeakExtractor(peridogramGLS10,true);
 % Peaks from the threshold of the CDF
-peaksGLS101          = peakExtractorGLS10.getIndicesOfSignificantExtrema(cdfGLS10(indexThresholdMax)) + 1;
-% Peaks from the peridogram itself
-peaksGLS102          = peakExtractorGLS10.getIndicesOfSignificantExtrema() + 1;
+peaksGLS101          = peakExtractorGLS10.getIndicesOfSignificantExtrema(cdfGLS101(indexThresholdMax1));
+% Peaks from the threshold of the shuffle CDF
+peaksGLS102          = peakExtractorGLS10.getIndicesOfSignificantExtrema(cdfGLS12(indexThresholdMax2));
 
 figure(4)
 clf
 set(gcf,'units','normalized','outerposition',[0,0,1,1])
 hold on
 plot(trialPeriods, peridogramGLS10, 'k','linewidth',2);
-plot(axisPeriod, cdfGLS10(indexThresholdMax) * ones(size(axisPeriod)), '--k','linewidth',2);
+plot(axisPeriod, cdfGLS101(indexThresholdMax1) * ones(size(axisPeriod)), '--k','linewidth',2);
+plot(axisPeriod, cdfGLS102(indexThresholdMax2) * ones(size(axisPeriod)), '-.k','linewidth',2);
 theAxis = axis;
 axis([trialPeriods(end),trialPeriods(1),0,theAxis(4)])
 plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':k','linewidth',2);
@@ -158,8 +170,8 @@ box('on')
 set(gca,'xscale','log','linewidth',2,'fontname','times','fontsize',20)
 xlabel('Period [day]','fontname','times','fontsize',20)
 ylabel('F-Statistics','fontname','times','fontsize',20)
-legend('GLS 10 sines periodogram','3\sigma probability','True period','Significant peaks with CDF', ...
-    'Significant peaks from the periodogram');
+legend('GLS 10 sines periodogram','3\sigma probability (Gaussian noise)','95% probability (Shuffling)',...
+'True period','Significant peaks with Gaussian noise CDF', 'Significant peaks with shiffle CDF');
 title(targetName,'fontname','times','fontsize',20)
 
 %% Compule Fourier peridogram pure sine + 9 harmonics. Stop at the maximum significant expansion length
@@ -167,7 +179,7 @@ typeOfFourier           = FourierSeriesType.HIGHER_LENGTH;
 gls10MaxComputer        = FourierSeriesPeridodogramLauncher(typeOfFourier, int32(10), ...
     myGridOfFrequencies, dates, int32(resetEveryCos), int32(numberOfThreads));
 peridogramGLS10Max      = gls10MaxComputer.computePeriodogram(observations);
-cdfGLS10Max             = gls10MaxComputer.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+cdfGLS10Max             = gls10MaxComputer.computeWhiteNoiseECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
 
 peakExtractorGLS10Max   = SignificantPeakExtractor(peridogramGLS10Max,true);
 % Peaks from the threshold of the CDF
@@ -199,7 +211,7 @@ typeOfFourier           = FourierSeriesType.LOWER_LENGTH;
 gls10MinComputer        = FourierSeriesPeridodogramLauncher(typeOfFourier, int32(10), ...
     myGridOfFrequencies, dates, int32(resetEveryCos), int32(numberOfThreads));
 peridogramGLS10Min      = gls10MinComputer.computePeriodogram(observations);
-cdfGLS10Min             = gls10MinComputer.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+cdfGLS10Min             = gls10MinComputer.computeWhiteNoiseECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
 
 peakExtractorGLS10Min   = SignificantPeakExtractor(peridogramGLS10Min,true);
 % Peaks from the threshold of the CDF
@@ -230,7 +242,7 @@ title(targetName,'fontname','times','fontsize',20)
 entropyComputer        = ConditionalEntropyPeriodogramLauncher(myGridOfFrequencies, ...
     int32(numberOfPhaseBins), int32(numberOfFluxBins), dates, int32(numberOfThreads));
 entropyPeridogram      = entropyComputer.computePeriodogram(observations);
-entropyCDF             = entropyComputer.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+entropyCDF             = entropyComputer.computeWhiteNoiseECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
 
 peakExtractorEntropy   = SignificantPeakExtractor(entropyPeridogram,false);
 % Peaks from the threshold of the CDF
@@ -261,7 +273,7 @@ title(targetName,'fontname','times','fontsize',20)
 aovComputer        = AnalysisOfVariancePeriodogramLauncher(myGridOfFrequencies, ...
     int32(numberOfPhaseBins), dates, int32(numberOfThreads));
 aovPeridogram      = aovComputer.computePeriodogram(observations);
-aovCDF             = aovComputer.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+aovCDF             = aovComputer.computeWhiteNoiseECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
 
 peakExtractorAoV   = SignificantPeakExtractor(aovPeridogram,true);
 % Peaks from the threshold of the CDF
@@ -291,7 +303,7 @@ title(targetName,'fontname','times','fontsize',20)
 %% Compule Stetson peridogram
 stetsonComputer        = StetsonPeriodogramLauncher(myGridOfFrequencies, dates, int32(numberOfThreads));
 stesonPeridogram       = stetsonComputer.computePeriodogram(observations);
-stesonCDF              = stetsonComputer.computeECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
+stesonCDF              = stetsonComputer.computeWhiteNoiseECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
 
 peakExtractorStetson   = SignificantPeakExtractor(stesonPeridogram,false);
 % Peaks from the threshold of the CDF
