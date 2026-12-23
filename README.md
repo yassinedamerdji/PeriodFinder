@@ -21,7 +21,7 @@ This package includes the following algorithms:
    The statistics is not an F-variable like in (1) but the ratio of the power divided by the variance of data (which are dependant variables).
 
 3) Similar to (2) except that we stop at the smallest value of m for which the fit is significantly better than smaller values of m.
-   This algorithm is more suitable pulsating star light curves.
+   This algorithm is more suitable for pulsating star light curves.
 
 4) The Semi Keplerian periodogram : Damerdji et al. 2026 (https://arxiv.org/pdf/2612.07386)
    This algorithm is designed for radial velocity curves of spectroscopic binary stars.
