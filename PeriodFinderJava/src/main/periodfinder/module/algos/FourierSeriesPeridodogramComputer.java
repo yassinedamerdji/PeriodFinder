@@ -141,7 +141,8 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
     /** The curvature matrix */
     private final SymmetricMatrix curvatureMatrix;
 
-    private final IncrementalCholeskyDecomposition theCholeskyDecomposition;
+    /** The Cholesky decomposition */
+    protected final IncrementalCholeskyDecomposition theCholeskyDecomposition;
 
     /** cos(2 pi \Delta f t) and sin(2 pi \Delta f t) */
     private final double[][] cosSinDeltaPhases;
@@ -159,16 +160,16 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
      * We use optimization formula to compute cos(phase) and sin(phase). This number
      * indicates the number of loops with optimized sinus and cosinus.
      */
-    private final int resetCosinSineEvery;
+    protected final int resetCosinSineEvery;
 
     /**
      * The number of cycles where we update cosine and sine using trigonometric
      * methods
      */
-    private final int numberOfFullCycles;
+    protected final int numberOfFullCycles;
 
     /** The number of ietrations in the last cycle. */
-    private final int numberOfRemainingCycles;
+    protected final int numberOfRemainingCycles;
 
     /** The variance of observations */
     protected double varianceOfObservations;

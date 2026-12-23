@@ -1,5 +1,7 @@
 package periodfinder.module.algos;
 
+import java.util.Arrays;
+
 import periodfinder.module.containers.TrigonometricNumber;
 import periodfinder.module.kepler.PrecomputedTrueAnomalies;
 import periodfinder.module.tools.UsefulFunctions;
@@ -127,5 +129,100 @@ final class SemiKeplerianWeightedPeriodogramComputer extends FixedFourierSeriesW
         final double spectrumValue = amplitudeCos * covarianceCosY + amplitudeSin * covarianceSinY;
 
         return spectrumValue * localDoF / (theVariance - spectrumValue);
+    }
+
+    /**
+     * Loop over frequencies to compute the periodogram.
+     *
+     * Because the shuffle acts also on the x-axis, the implementation is very
+     * different than unit weight
+     */
+    @Override
+    protected void loopFrequenciesShuffleECDF() {
+
+        Arrays.fill(theECDF, 0.);
+
+        /* Create a copy of the observation */
+        final double[][] copyOfObservations = makeCopyOfObservationsForShuffle();
+
+        for (int indexCycle = 0; indexCycle < numberOfFullCycles; indexCycle++) {
+
+            final double startLoopFrequency = lowestFrequency
+                    + (indexCycle * resetCosinSineEvery + numberOfShiftFrequencies) * stepFrequency;
+            computeTrigonometricNumbers(startLoopFrequency);
+
+            for (int indexRepet = 0; indexRepet < resetCosinSineEvery; indexRepet++) {
+
+                currentFrequency = startLoopFrequency + indexRepet * stepFrequency;
+
+                /* Loop over shuffling steps */
+                int iMC = 0;
+                while (iMC < numberOfMonteCarloRealizations) {
+
+                    /* Do a complete rotation of the observations */
+                    final int iMCPlusOne = iMC + 1;
+                    doObservationShuffle(copyOfObservations, iMCPlusOne);
+
+                    theCholeskyDecomposition.reset();
+
+                    /* Compute the curvature matrix and its decomposition */
+                    decomposeAlgebraicSystem();
+
+                    if (effectiveFourierSeriesLength > 0) {
+
+                        final double theDistance = computeObservationPeriodogramValue();
+
+                        if (theECDF[iMC] < theDistance) {
+                            theECDF[iMC] = theDistance;
+                        }
+                    }
+
+                    iMC = iMCPlusOne;
+                }
+
+                /* Update trigonometric numbers */
+                updateTrigonometricNumbers();
+            }
+        }
+
+        final double startLoopFrequency = lowestFrequency
+                + (numberOfFullCycles * resetCosinSineEvery + numberOfShiftFrequencies) * stepFrequency;
+        computeTrigonometricNumbers(startLoopFrequency);
+
+        for (int indexRepet = 0; indexRepet < numberOfRemainingCycles; indexRepet++) {
+
+            currentFrequency = startLoopFrequency + indexRepet * stepFrequency;
+
+            /* Loop over shuffling steps */
+            int iMC = 0;
+            while (iMC < numberOfMonteCarloRealizations) {
+
+                /* Do a complete rotation of the observations */
+                final int iMCPlusOne = iMC + 1;
+                doObservationShuffle(copyOfObservations, iMCPlusOne);
+
+                theCholeskyDecomposition.reset();
+
+                /* Compute the curvature matrix and its decomposition */
+                decomposeAlgebraicSystem();
+
+                if (effectiveFourierSeriesLength > 0) {
+
+                    final double theDistance = computeObservationPeriodogramValue();
+
+                    if (theECDF[iMC] < theDistance) {
+                        theECDF[iMC] = theDistance;
+                    }
+                }
+
+                iMC = iMCPlusOne;
+            }
+
+            /* Update trigonometric numbers */
+            updateTrigonometricNumbers();
+        }
+
+        /* Reset the observations to their original state */
+        resetObservationsForShuffle(copyOfObservations);
     }
 }
