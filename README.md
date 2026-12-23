@@ -2,6 +2,7 @@
 This is a Java library for computing periodograms of unevenly sampled astronomical data.
 
 Authors : Yassine Damerdji^{1,2} - Éric Gosset^2 - Amina Boulkaboul^3 - Amel Benali^3 - Rayane Djouadi^4 - Dalel Aberkane^4.
+
           1 : https://crma.dz/
           2 : https://www.uliege.be
           3 : https://www.craag.dz/
