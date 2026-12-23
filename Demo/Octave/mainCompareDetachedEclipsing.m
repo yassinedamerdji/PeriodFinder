@@ -205,7 +205,7 @@ legend('GLS higher significant 10 sines periodogram','3\sigma probability (Gauss
 title(targetName,'fontname','times','fontsize',20)
 
 %% Compule Fourier peridogram pure sine + 9 harmonics. Stop at the minimum significant expansion length
-typeOfFourier           = java_get("periodfinder.module.algos.FourierSeriesType","FourierSeriesType.LOWER_LENGTH");
+typeOfFourier           = java_get("periodfinder.module.algos.FourierSeriesType","LOWER_LENGTH");
 gls10MinComputer        = javaObject("periodfinder.module.algos.FourierSeriesPeridodogramLauncher",typeOfFourier, int32(10), ...
     myGridOfFrequencies, dates, int32(resetEveryCos), int32(numberOfThreads));
 peridogramGLS10Min      = gls10MinComputer.computePeriodogram(observations);
