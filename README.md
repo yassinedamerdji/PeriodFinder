@@ -37,8 +37,11 @@ This package includes the following algorithms:
    This is a more robust version of the string length periodogram originally proposed by Lafler and Kinmann 1965.
 
 There are 3 functionalities for each algorithm:
+
 1) Compute the periodogram on a regular grid of frequencies.
+
 2) Compute the False Alarm distribution function using white noise realisations on the time sampling of the observations.
+
 3) Compute the False Alarm distribution function by shuffling the observations. For a set of N observations, we apply N-1 global rotations of 
    the observations: i^th observation becomes (i+1)^th observation, then (i+2)^th observation, ....
 
@@ -46,8 +49,11 @@ This package supports both single-thread and multi-threads processing.
 The Jar file has been compiled with Java OpenJDK-11. To compile with another java version, adapt the compilation script "PeriodFinderJava/makeJar.sh".
 
 The repository includes two demonstations (Demo directory) in Jupyter(python), MATLAB and GNU Octave:
+
 1) A comparison of different periodograms applied to the TESS light curve of a detached eclipsing binary star.
+
 2) A comparison between the least squares periodograms applied to the Gaia radial velocity curve of Gaia BH2.
+
 The demonstations have been tested with python-3.14, MATLAB 2023b and GNU Octave 11.1.0
 
 Citation : Users of this package are kindly requested to cite both the reference paper corresponding to the algorithm used and this Java package.
