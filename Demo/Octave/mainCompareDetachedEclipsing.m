@@ -96,7 +96,7 @@ ylabel('Flux [e^-/s]','fontname','times','fontsize',20)
 title(targetName,'fontname','times','fontsize',20)
 
 %% Define the grid of trial frequencies for the peridograms
-myGridOfFrequencies = FrequencyGrid(dates,highestPeriodFactor,highestFrequency,stepFrequencyFactor);
+myGridOfFrequencies = javaObject("periodfinder.module.containers.FrequencyGrid",dates,highestPeriodFactor,highestFrequency,stepFrequencyFactor);
 trialFrequencies    = myGridOfFrequencies.getTrialFrequencies();
 trialPeriods        = 1. ./ trialFrequencies;
 logMinPeriod        = log10(trialPeriods(end));
@@ -104,14 +104,14 @@ logMaxPeriod        = log10(trialPeriods(1));
 axisPeriod          = 10. .^ (logMinPeriod : (logMaxPeriod - logMinPeriod) / 100 : logMaxPeriod)';
 
 %% Compule Fourier peridogram (pure sine)
-fixedLengthType     = FourierSeriesType.FIXED_LENGTH;
-gls1Computer        = FourierSeriesPeridodogramLauncher(fixedLengthType, int32(1), ...
+fixedLengthType     = java_get("periodfinder.module.algos.FourierSeriesType","FIXED_LENGTH");
+gls1Computer        = javaObject("periodfinder.module.algos.FourierSeriesPeridodogramLauncher",fixedLengthType, int32(1), ...
     myGridOfFrequencies, dates, int32(resetEveryCos), int32(numberOfThreads));
 peridogramGLS1      = gls1Computer.computePeriodogram(observations);
 cdfGLS11            = gls1Computer.computeWhiteNoiseECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
 cdfGLS12            = gls1Computer.computeShuffleECDF(observations);
 
-peakExtractorGLS    = SignificantPeakExtractor(peridogramGLS1,true);
+peakExtractorGLS    = javaObject("periodfinder.module.algos.SignificantPeakExtractor",peridogramGLS1,true);
 % Peaks from the threshold of the white noise CDF
 peaksGLS11          = peakExtractorGLS.getIndicesOfSignificantExtrema(cdfGLS11(indexThresholdMax1));
 % Peaks from the threshold of the shuffle CDF
@@ -138,13 +138,13 @@ legend('GLS periodogram','3\sigma probability (Gaussian noise)','95% probability
 title(targetName,'fontname','times','fontsize',20)
 
 %% Compule Fourier peridogram (pure sine + 9 harmonics)
-gls10Computer        = FourierSeriesPeridodogramLauncher(fixedLengthType, int32(10), ...
+gls10Computer        = javaObject("periodfinder.module.algos.FourierSeriesPeridodogramLauncher",fixedLengthType, int32(10), ...
     myGridOfFrequencies, dates, int32(resetEveryCos), int32(numberOfThreads));
 peridogramGLS10      = gls10Computer.computePeriodogram(observations);
 cdfGLS101            = gls10Computer.computeWhiteNoiseECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
 cdfGLS102            = gls10Computer.computeShuffleECDF(observations);
 
-peakExtractorGLS10   = SignificantPeakExtractor(peridogramGLS10,true);
+peakExtractorGLS10   = javaObject("periodfinder.module.algos.SignificantPeakExtractor",peridogramGLS10,true);
 % Peaks from the threshold of the white noise CDF
 peaksGLS101          = peakExtractorGLS10.getIndicesOfSignificantExtrema(cdfGLS101(indexThresholdMax1)) + 1;
 % Peaks from the threshold of the shuffle CDF
@@ -171,14 +171,14 @@ legend('GLS 10 sines periodogram','3\sigma probability (Gaussian noise)','95% pr
 title(targetName,'fontname','times','fontsize',20)
 
 %% Compule Fourier peridogram pure sine + 9 harmonics. Stop at the maximum significant expansion length
-typeOfFourier           = FourierSeriesType.HIGHER_LENGTH;
-gls10MaxComputer        = FourierSeriesPeridodogramLauncher(typeOfFourier, int32(10), ...
+typeOfFourier           = java_get("periodfinder.module.algos.FourierSeriesType","HIGHER_LENGTH");
+gls10MaxComputer        = javaObject("periodfinder.module.algos.FourierSeriesPeridodogramLauncher",typeOfFourier, int32(10), ...
     myGridOfFrequencies, dates, int32(resetEveryCos), int32(numberOfThreads));
 peridogramGLS10Max      = gls10MaxComputer.computePeriodogram(observations);
 cdfGLS101Max            = gls10MaxComputer.computeWhiteNoiseECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
 cdfGLS102Max            = gls10MaxComputer.computeShuffleECDF(observations);
 
-peakExtractorGLS10Max   = SignificantPeakExtractor(peridogramGLS10Max,true);
+peakExtractorGLS10Max   = javaObject("periodfinder.module.algos.SignificantPeakExtractor",peridogramGLS10Max,true);
 % Peaks from the threshold of the white noise CDF
 peaksGLS10Max1          = peakExtractorGLS10Max.getIndicesOfSignificantExtrema(cdfGLS101Max(indexThresholdMax1)) + 1;
 % Peaks from the threshold of the shuffle CDF
@@ -205,14 +205,14 @@ legend('GLS higher significant 10 sines periodogram','3\sigma probability (Gauss
 title(targetName,'fontname','times','fontsize',20)
 
 %% Compule Fourier peridogram pure sine + 9 harmonics. Stop at the minimum significant expansion length
-typeOfFourier           = FourierSeriesType.LOWER_LENGTH;
-gls10MinComputer        = FourierSeriesPeridodogramLauncher(typeOfFourier, int32(10), ...
+typeOfFourier           = java_get("periodfinder.module.algos.FourierSeriesType","FourierSeriesType.LOWER_LENGTH");
+gls10MinComputer        = javaObject("periodfinder.module.algos.FourierSeriesPeridodogramLauncher",typeOfFourier, int32(10), ...
     myGridOfFrequencies, dates, int32(resetEveryCos), int32(numberOfThreads));
 peridogramGLS10Min      = gls10MinComputer.computePeriodogram(observations);
 cdfGLS101Min            = gls10MinComputer.computeWhiteNoiseECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
 cdfGLS102Min            = gls10MinComputer.computeShuffleECDF(observations);
 
-peakExtractorGLS10Min   = SignificantPeakExtractor(peridogramGLS10Min,true);
+peakExtractorGLS10Min   = javaObject("periodfinder.module.algos.SignificantPeakExtractor",peridogramGLS10Min,true);
 % Peaks from the threshold of the white noise CDF
 peaksGLS10Min1          = peakExtractorGLS10Min.getIndicesOfSignificantExtrema(cdfGLS101Min(indexThresholdMax1)) + 1;
 % Peaks from the threshold of the shuffle CDF
@@ -239,13 +239,13 @@ legend('GLS lower significant 10 sines periodogram','3\sigma probability (Gaussi
 title(targetName,'fontname','times','fontsize',20)
 
 %% Compute the Entropy peridogram
-entropyComputer        = ConditionalEntropyPeriodogramLauncher(myGridOfFrequencies, ...
+entropyComputer        = javaObject("periodfinder.module.algos.ConditionalEntropyPeriodogramLauncher",myGridOfFrequencies, ...
     int32(numberOfPhaseBins), int32(numberOfFluxBins), dates, int32(numberOfThreads));
 entropyPeridogram      = entropyComputer.computePeriodogram(observations);
 entropyCDF1            = entropyComputer.computeWhiteNoiseECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
 entropyCDF2            = entropyComputer.computeShuffleECDF(observations);
 
-peakExtractorEntropy   = SignificantPeakExtractor(entropyPeridogram,false);
+peakExtractorEntropy   = javaObject("periodfinder.module.algos.SignificantPeakExtractor",entropyPeridogram,false);
 % Peaks from the threshold of the white noise CDF
 peaksEntropy1          = peakExtractorEntropy.getIndicesOfSignificantExtrema(entropyCDF1(indexThresholdMin1)) + 1;
 % Peaks from the threshold of the shuffle CDF
@@ -272,13 +272,13 @@ legend('Entropy periodogram','3\sigma probability (Gaussian noise)','95% probabi
 title(targetName,'fontname','times','fontsize',20)
 
 %% Compule Analysis of Variance (AoV) peridogram
-aovComputer        = AnalysisOfVariancePeriodogramLauncher(myGridOfFrequencies, ...
+aovComputer        = javaObject("periodfinder.module.algos.AnalysisOfVariancePeriodogramLauncher",myGridOfFrequencies, ...
     int32(numberOfPhaseBins), dates, int32(numberOfThreads));
 aovPeridogram      = aovComputer.computePeriodogram(observations);
 aovCDF1            = aovComputer.computeWhiteNoiseECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
 aovCDF2            = aovComputer.computeShuffleECDF(observations);
 
-peakExtractorAoV   = SignificantPeakExtractor(aovPeridogram,true);
+peakExtractorAoV   = javaObject("periodfinder.module.algos.SignificantPeakExtractor",aovPeridogram,true);
 % Peaks from the threshold of the white noise CDF
 peaksAoV1          = peakExtractorAoV.getIndicesOfSignificantExtrema(aovCDF1(indexThresholdMax1)) + 1;
 % Peaks from the threshold of the shuffle CDF
@@ -305,12 +305,12 @@ legend('Analysis of Variance periodogram','3\sigma probability (Gaussian noise)'
 title(targetName,'fontname','times','fontsize',20)
 
 %% Compule Stetson peridogram
-stetsonComputer        = StetsonPeriodogramLauncher(myGridOfFrequencies, dates, int32(numberOfThreads));
+stetsonComputer        = javaObject("periodfinder.module.algos.StetsonPeriodogramLauncher",myGridOfFrequencies, dates, int32(numberOfThreads));
 stesonPeridogram       = stetsonComputer.computePeriodogram(observations);
 stesonCDF1             = stetsonComputer.computeWhiteNoiseECDF(int32(numberOfMonteCarloRealisations), int64(randomSeed));
 stesonCDF2             = stetsonComputer.computeShuffleECDF(observations);
 
-peakExtractorStetson   = SignificantPeakExtractor(stesonPeridogram,false);
+peakExtractorStetson   = javaObject("periodfinder.module.algos.SignificantPeakExtractor",stesonPeridogram,false);
 % Peaks from the threshold of the white noise CDF
 peaksStetson1          = peakExtractorStetson.getIndicesOfSignificantExtrema(stesonCDF1(indexThresholdMin1)) + 1;
 % Peaks from the threshold of the shuffle CDF
