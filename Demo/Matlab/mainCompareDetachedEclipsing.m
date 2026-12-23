@@ -339,4 +339,3 @@ ylabel('Entropy','fontname','times','fontsize',20)
 legend('Stetson periodogram','3\sigma probability (Gaussian noise)','95% probability (Shuffling)',...
 'True period','Significant peaks with Gaussian noise CDF', 'Significant peaks with shiffle CDF');
 title(targetName,'fontname','times','fontsize',20)
-
