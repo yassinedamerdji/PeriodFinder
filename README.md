@@ -15,7 +15,7 @@ This package includes the following algorithms:
    The case (m = 1) corresponds to the GLS periodogram, proposed by Heck, A.; Manfroid, J.; Mersch, G., 1985A%26AS...59...63H,
    then reinvented by Zechmeister and Kürster 2009A%26A...496..577Z.
    
-2) This is an iterative (1) fit : we successively increase m and compare the obtained \chi^2 using F-Tests. We select the highest m for which
+2) This is an iterative (1) fit   : we successively increase m and compare the obtained \chi^2 using F-Tests. We select the highest m for which
    the fit is significantly better than the previous smaller values of m.
    This algorithm is more suitable for detached eclipsing binary light curves for which the fit requires a large value of m.
    The statistics is not an F-variable like in (1) but the ratio of the power divided by the variance of data (which are dependant variables).
@@ -26,14 +26,14 @@ This package includes the following algorithms:
 4) The Semi Keplerian periodogram : Damerdji et al. 2026 (https://arxiv.org/pdf/2612.07386)
    This algorithm is designed for radial velocity curves of spectroscopic binary stars.
    
-4) Analysis of Variance          : Schwarzenberg-Czerny 1989MNRAS.241..153S
+4) Analysis of Variance           : Schwarzenberg-Czerny 1989MNRAS.241..153S
    For every trial frequence, we split the phase folded curve into m_phase_bins and compute a ratio of independant variances. 
    The statistics of the peridogram follows an F-distrubtion.
    
-5) Conditional Entropy           : Graham et al. 2013MNRAS.434.3423G
+5) Conditional Entropy            : Graham et al. 2013MNRAS.434.3423G
    For every trial frequence, we split the phase folded curve into m_phase_bins and m_flux_bins and compute the conditional entropy.
    
-6) String length                 : Stetson 1996PASP..108..851S (the weighting is slightly different than in Stetson's original paper)
+6) String length                  : Stetson 1996PASP..108..851S (the weighting is slightly different than in Stetson's original paper)
    This is a more robust version of the string length periodogram originally proposed by Lafler and Kinmann 1965.
 
 There are 3 functionalities for each algorithm:
