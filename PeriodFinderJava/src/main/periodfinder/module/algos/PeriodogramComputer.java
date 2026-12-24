@@ -37,6 +37,9 @@ abstract class PeriodogramComputer extends Thread {
     /** The number of observations. */
     protected final int numberOfObservations;
 
+    /** numberOfObservations / 2 */
+    protected final int halhNumberOfObservations;
+
     /** The number of trial frequencies. */
     protected final int numberOfTrialFrequencies;
 
@@ -76,6 +79,7 @@ abstract class PeriodogramComputer extends Thread {
 
         observationDates = inputObservationDates;
         numberOfObservations = observationDates.length;
+        halhNumberOfObservations = numberOfObservations / 2;
         lowestFrequency = inputLowestFrequency;
         stepFrequency = inputStepFrequency;
         numberOfShiftFrequencies = inputNumberOfShiftFrequencies;
@@ -219,10 +223,15 @@ abstract class PeriodogramComputer extends Thread {
      */
     protected final void doObservationShuffleUnitWeight(final double[][] copyOfObservations, final int indexShift) {
 
-        final int numberOfCopied = theObservations.length - indexShift;
+        final int numberOfCopied = numberOfObservations - indexShift;
 
         System.arraycopy(copyOfObservations[0], indexShift, theObservations, 0, numberOfCopied);
         System.arraycopy(copyOfObservations[0], 0, theObservations, numberOfCopied, indexShift);
+
+        /* Swap the first and the middle */
+        final double theValue = theObservations[0];
+        theObservations[0] = theObservations[halhNumberOfObservations];
+        theObservations[halhNumberOfObservations] = theValue;
     }
 
     /**
@@ -237,12 +246,21 @@ abstract class PeriodogramComputer extends Thread {
     protected final void doObservationShuffleWeighted(final double[][] copyOfObservations, final double[] weights,
             final int indexShift) {
 
-        final int numberOfCopied = theObservations.length - indexShift;
+        final int numberOfCopied = numberOfObservations - indexShift;
 
         System.arraycopy(copyOfObservations[0], indexShift, theObservations, 0, numberOfCopied);
         System.arraycopy(copyOfObservations[0], 0, theObservations, numberOfCopied, indexShift);
         System.arraycopy(copyOfObservations[1], indexShift, weights, 0, numberOfCopied);
         System.arraycopy(copyOfObservations[1], 0, weights, numberOfCopied, indexShift);
+
+        /* Swap the first and the middle */
+        final double theValue = theObservations[0];
+        theObservations[0] = theObservations[halhNumberOfObservations];
+        theObservations[halhNumberOfObservations] = theValue;
+
+        final double theWeight = weights[0];
+        weights[0] = weights[halhNumberOfObservations];
+        weights[halhNumberOfObservations] = theWeight;
     }
 
     /**

@@ -74,7 +74,7 @@ public final class SignificantPeakExtractor {
             if (Double.isNaN(peridogram[index])) {
 
                 /* Skip the frequency */
-                indexMinusOne = index;
+                // indexMinusOne = index;
                 index++;
                 continue;
 
@@ -132,7 +132,7 @@ public final class SignificantPeakExtractor {
             if (Double.isNaN(peridogram[index])) {
 
                 /* Skip the frequency */
-                indexMinusOne = index;
+                // indexMinusOne = index;
                 index++;
                 continue;
 

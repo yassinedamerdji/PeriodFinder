@@ -143,7 +143,7 @@ public final class SemiKeplerianPeriodogramLauncher extends PeriodogramLauncher 
         super(inputFrequencyGrid, dates, inputErrorBars, inputNumberOfThreads, true);
 
         precomputedTrueAnomalies = inputPrecomputedTrueAnomalies;
-        resetCosinSineEvery = Math.max(inputResetCosinSineEvery, 1);
+        resetCosinSineEvery = Math.max(inputResetCosinSineEvery, RESET_COSINE_SINE_EVERY_DEFAULT);
 
         if (numberOfThreads == 1) {
             thePeriodogramComputer[0] = new SemiKeplerianWeightedPeriodogramComputer(observationDates, weights,
@@ -240,7 +240,7 @@ public final class SemiKeplerianPeriodogramLauncher extends PeriodogramLauncher 
         super(inputFrequencyGrid, dates, inputNumberOfThreads);
 
         precomputedTrueAnomalies = inputPrecomputedTrueAnomalies;
-        resetCosinSineEvery = Math.max(inputResetCosinSineEvery, 1);
+        resetCosinSineEvery = Math.max(inputResetCosinSineEvery, RESET_COSINE_SINE_EVERY_DEFAULT);
 
         if (numberOfThreads == 1) {
             thePeriodogramComputer[0] = new SemiKeplerianUnitWeightPeriodogramComputer(observationDates,

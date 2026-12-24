@@ -99,7 +99,7 @@ public final class FourierSeriesPeridodogramLauncher extends PeriodogramLauncher
         super(inputFrequencyGrid, dates, inputErrorBars, inputNumberOfThreads, true);
 
         theSeriesType = theType;
-        resetCosinSineEvery = Math.max(inputResetCosinSineEvery, 1);
+        resetCosinSineEvery = Math.max(inputResetCosinSineEvery, RESET_COSINE_SINE_EVERY_DEFAULT);
         fourierSeriesLength = Math.min(inputFourierSeriesLength, (observationDates.length - 1) / 2);
 
         if (numberOfThreads == 1) {
@@ -167,7 +167,7 @@ public final class FourierSeriesPeridodogramLauncher extends PeriodogramLauncher
         super(inputFrequencyGrid, dates, inputNumberOfThreads);
 
         theSeriesType = theType;
-        resetCosinSineEvery = Math.max(inputResetCosinSineEvery, 1);
+        resetCosinSineEvery = Math.max(inputResetCosinSineEvery, RESET_COSINE_SINE_EVERY_DEFAULT);
         fourierSeriesLength = Math.min(inputFourierSeriesLength, (observationDates.length - 1) / 2);
 
         if (numberOfThreads == 1) {
