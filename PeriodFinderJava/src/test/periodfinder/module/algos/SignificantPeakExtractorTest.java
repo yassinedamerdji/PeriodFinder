@@ -102,8 +102,8 @@ public class SignificantPeakExtractorTest {
         assertEquals(indexMinima21.length, halfNumberOfFrequencies2);
         assertEquals(indexMinima22.length, halfNumberOfFrequencies2);
         for (int index = 0; index < indexMinima21.length; index++) {
-            assertEquals(indexMaxima21[index], 2 * index + 1);
-            assertEquals(indexMaxima22[index], 2 * index + 1);
+            assertEquals(indexMinima21[index], 2 * index + 1);
+            assertEquals(indexMinima22[index], 2 * index + 1);
         }
 
         /* Test with a NaN peridogram max */

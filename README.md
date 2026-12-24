@@ -1,12 +1,13 @@
 # PeriodFinder
 This is a Java library for computing periodograms of unevenly sampled astronomical data.
 
-Authors : Yassine Damerdji^{1,2} - Éric Gosset^2 - Amina Boulkaboul^3 - Amel Benali^3 - Rayane Djouadi^4 - Dalel Aberkane^4.
+Authors : Yassine Damerdji^{1,2} - Éric Gosset^2 - Amina Boulkaboul^3 - Amel Benali^3 - Rayane Djouadi^4 - Dalel Aberkane^4 - Nicolas Leclerc^5
 
           1 : https://crma.dz/
           2 : https://www.uliege.be
           3 : https://www.craag.dz/
           4 : https://www.usthb.dz/
+          5 : https://observatoiredeparis.psl.eu
 
 This package includes the following algorithms:
 

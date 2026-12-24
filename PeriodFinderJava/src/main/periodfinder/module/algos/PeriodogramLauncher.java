@@ -315,7 +315,7 @@ public abstract class PeriodogramLauncher {
 
         if (numberOfShuffles <= 0) {
             return null;
-        } else if (numberOfShuffles > inputObservations.length) {
+        } else if (numberOfShuffles >= inputObservations.length) {
             effectiveNumberOfShuffles = inputObservations.length - 1;
         }
 
@@ -437,6 +437,10 @@ public abstract class PeriodogramLauncher {
         // n - n1 = rest
 
         final int totalNumberOfFrequencies = theFrequencyGrid.getNumberOfTrialFrequencies();
+        if (totalNumberOfFrequencies == 0) {
+            numberOfThreads = 0;
+        }
+
         // The quotient
         numberOfTrialFrequenciesPerThread = totalNumberOfFrequencies / numberOfThreads;
         // The rest : will be zero if 1 thread

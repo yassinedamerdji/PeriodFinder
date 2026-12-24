@@ -113,9 +113,9 @@ cdfGLS12            = gls1Computer.computeShuffleECDF(observations);
 
 peakExtractorGLS    = javaObject("periodfinder.module.algos.SignificantPeakExtractor",peridogramGLS1,true);
 % Peaks from the threshold of the white noise CDF
-peaksGLS11          = peakExtractorGLS.getIndicesOfSignificantExtrema(cdfGLS11(indexThresholdMax1));
+peaksGLS11          = peakExtractorGLS.getIndicesOfSignificantExtrema(cdfGLS11(indexThresholdMax1)) + 1;
 % Peaks from the threshold of the shuffle CDF
-peaksGLS12          = peakExtractorGLS.getIndicesOfSignificantExtrema(cdfGLS12(indexThresholdMax2));
+peaksGLS12          = peakExtractorGLS.getIndicesOfSignificantExtrema(cdfGLS12(indexThresholdMax2)) + 1;
 
 figure(3)
 clf
