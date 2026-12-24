@@ -224,6 +224,46 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
     }
 
     /**
+     * Compute the mean of the Jacobian matrix
+     */
+    protected abstract void computeMeanOfJacobian();
+
+    /**
+     * Compute the mean of the Jacobian matrix : unit weight case
+     */
+    protected final void computeMeanOfJacobianUnitWeight() {
+
+        meanJacobianMatrixColumns[INDEX_COS1] = 0.;
+        meanJacobianMatrixColumns[INDEX_SIN1] = 0.;
+
+        for (int iMes = 0; iMes < numberOfObservations; iMes++) {
+
+            meanJacobianMatrixColumns[INDEX_COS1] += jacobianMatrix[INDEX_COS1][iMes];
+            meanJacobianMatrixColumns[INDEX_SIN1] += jacobianMatrix[INDEX_SIN1][iMes];
+        }
+
+        meanJacobianMatrixColumns[INDEX_COS1] /= numberOfObservations;
+        meanJacobianMatrixColumns[INDEX_SIN1] /= numberOfObservations;
+    }
+
+    /**
+     * Compute the mean of the Jacobian matrix : weighted case
+     *
+     * @param normalizedWeights : the normalized weights.
+     */
+    protected final void computeMeanOfJacobianWeighted(final double[] normalizedWeights) {
+
+        meanJacobianMatrixColumns[INDEX_COS1] = 0.;
+        meanJacobianMatrixColumns[INDEX_SIN1] = 0.;
+
+        for (int iMes = 0; iMes < numberOfObservations; iMes++) {
+
+            meanJacobianMatrixColumns[INDEX_COS1] += normalizedWeights[iMes] * jacobianMatrix[INDEX_COS1][iMes];
+            meanJacobianMatrixColumns[INDEX_SIN1] += normalizedWeights[iMes] * jacobianMatrix[INDEX_SIN1][iMes];
+        }
+    }
+
+    /**
      * Compute the periodogram value of the noise realizations.
      *
      * @param indexOfRealization : The index of gaussian noise realization.
@@ -268,60 +308,6 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
             final double[] meanSubtractedObservations, final int iRow) {
         secondSideArray[iRow] = computeCovarianceWeighted(normalizedWeights, jacobianMatrix[iRow],
                 meanSubtractedObservations, meanJacobianMatrixColumns[iRow]);
-    }
-
-    /**
-     * Compute the cos(phases), sin(phases)
-     *
-     * @param frequency : the input frequency
-     */
-    protected abstract void computeTrigonometricNumbers(final double frequency);
-
-    /**
-     * Compute the cos(phases), sin(phases)
-     *
-     * @param frequency : the input frequency
-     */
-    protected final void computeTrigonometricNumbersUnitWeight(final double frequency) {
-
-        meanJacobianMatrixColumns[INDEX_COS1] = 0.;
-        meanJacobianMatrixColumns[INDEX_SIN1] = 0.;
-
-        for (int iMes = 0; iMes < numberOfObservations; iMes++) {
-
-            final double phase = UsefulFunctions.computeUnnormalisedPhaseWithFrequency(observationDates[iMes],
-                    frequency);
-            jacobianMatrix[INDEX_COS1][iMes] = Math.cos(phase);
-            jacobianMatrix[INDEX_SIN1][iMes] = Math.sin(phase);
-
-            meanJacobianMatrixColumns[INDEX_COS1] += jacobianMatrix[INDEX_COS1][iMes];
-            meanJacobianMatrixColumns[INDEX_SIN1] += jacobianMatrix[INDEX_SIN1][iMes];
-        }
-
-        meanJacobianMatrixColumns[INDEX_COS1] /= numberOfObservations;
-        meanJacobianMatrixColumns[INDEX_SIN1] /= numberOfObservations;
-    }
-
-    /**
-     * Compute the cos(phases), sin(phases)
-     *
-     * @param frequency : the input frequency
-     */
-    protected final void computeTrigonometricNumbersWeighted(final double frequency, final double[] normalizedWeights) {
-
-        meanJacobianMatrixColumns[INDEX_COS1] = 0.;
-        meanJacobianMatrixColumns[INDEX_SIN1] = 0.;
-
-        for (int iMes = 0; iMes < numberOfObservations; iMes++) {
-
-            final double phase = UsefulFunctions.computeUnnormalisedPhaseWithFrequency(observationDates[iMes],
-                    frequency);
-            jacobianMatrix[INDEX_COS1][iMes] = Math.cos(phase);
-            jacobianMatrix[INDEX_SIN1][iMes] = Math.sin(phase);
-
-            meanJacobianMatrixColumns[INDEX_COS1] += normalizedWeights[iMes] * jacobianMatrix[INDEX_COS1][iMes];
-            meanJacobianMatrixColumns[INDEX_SIN1] += normalizedWeights[iMes] * jacobianMatrix[INDEX_SIN1][iMes];
-        }
     }
 
     /**
@@ -400,6 +386,18 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
         }
 
         return theCholeskyDecomposition.decompose(curvatureMatrix, iRowStart, iRowEnd);
+    }
+
+    /** Fill sine and cosine of phases */
+    protected final void fillCosineSinePhases(final double frequency) {
+
+        for (int iMes = 0; iMes < numberOfObservations; iMes++) {
+
+            final double phase = UsefulFunctions.computeUnnormalisedPhaseWithFrequency(observationDates[iMes],
+                    frequency);
+            jacobianMatrix[INDEX_COS1][iMes] = Math.cos(phase);
+            jacobianMatrix[INDEX_SIN1][iMes] = Math.sin(phase);
+        }
     }
 
     /**
@@ -557,7 +555,8 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
 
             final double startLoopFrequency = lowestFrequency
                     + (indexCycle * resetCosinSineEvery + numberOfShiftFrequencies) * stepFrequency;
-            computeTrigonometricNumbers(startLoopFrequency);
+            fillCosineSinePhases(startLoopFrequency);
+            computeMeanOfJacobian();
 
             for (int indexRepet = 0; indexRepet < resetCosinSineEvery; indexRepet++) {
 
@@ -581,7 +580,8 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
 
         final double startLoopFrequency = lowestFrequency
                 + (numberOfFullCycles * resetCosinSineEvery + numberOfShiftFrequencies) * stepFrequency;
-        computeTrigonometricNumbers(startLoopFrequency);
+        fillCosineSinePhases(startLoopFrequency);
+        computeMeanOfJacobian();
 
         for (int indexRepet = 0; indexRepet < numberOfRemainingCycles; indexRepet++) {
 
@@ -618,7 +618,8 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
 
             final double startLoopFrequency = lowestFrequency
                     + (indexCycle * resetCosinSineEvery + numberOfShiftFrequencies) * stepFrequency;
-            computeTrigonometricNumbers(startLoopFrequency);
+            fillCosineSinePhases(startLoopFrequency);
+            computeMeanOfJacobian();
 
             for (int indexRepet = 0; indexRepet < resetCosinSineEvery; indexRepet++) {
 
@@ -656,7 +657,8 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
 
         final double startLoopFrequency = lowestFrequency
                 + (numberOfFullCycles * resetCosinSineEvery + numberOfShiftFrequencies) * stepFrequency;
-        computeTrigonometricNumbers(startLoopFrequency);
+        fillCosineSinePhases(startLoopFrequency);
+        computeMeanOfJacobian();
 
         for (int indexRepet = 0; indexRepet < numberOfRemainingCycles; indexRepet++) {
 
@@ -707,7 +709,8 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
 
             final double startLoopFrequency = lowestFrequency
                     + (indexCycle * resetCosinSineEvery + numberOfShiftFrequencies) * stepFrequency;
-            computeTrigonometricNumbers(startLoopFrequency);
+            fillCosineSinePhases(startLoopFrequency);
+            computeMeanOfJacobian();
 
             for (int indexRepet = 0; indexRepet < resetCosinSineEvery; indexRepet++) {
 
@@ -730,7 +733,8 @@ abstract class FourierSeriesPeridodogramComputer extends PeriodogramComputer {
 
         final double startLoopFrequency = lowestFrequency
                 + (numberOfFullCycles * resetCosinSineEvery + numberOfShiftFrequencies) * stepFrequency;
-        computeTrigonometricNumbers(startLoopFrequency);
+        fillCosineSinePhases(startLoopFrequency);
+        computeMeanOfJacobian();
 
         for (int indexRepet = 0; indexRepet < numberOfRemainingCycles; indexRepet++) {
 

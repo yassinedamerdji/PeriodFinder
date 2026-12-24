@@ -48,21 +48,19 @@ class FixedFourierSeriesWeightedPeridodogramComputer extends FixedFourierSeriesP
         normalizedWeights = inputNormalizedWeights.clone();
     }
 
+    /**
+     * Compute the mean of the Jacobian matrix
+     */
+    @Override
+    protected final void computeMeanOfJacobian() {
+
+        computeMeanOfJacobianWeighted(normalizedWeights);
+    }
+
     @Override
     protected void computeSecondSide(final double[] meanSubtractedObservations, final int iRow) {
 
         computeSecondSideWeighted(normalizedWeights, meanSubtractedObservations, iRow);
-    }
-
-    /**
-     * Compute the cos(phases), sin(phases)
-     *
-     * @param frequency : the input frequency
-     */
-    @Override
-    protected final void computeTrigonometricNumbers(final double frequency) {
-
-        computeTrigonometricNumbersWeighted(frequency, normalizedWeights);
     }
 
     /**
@@ -144,7 +142,7 @@ class FixedFourierSeriesWeightedPeridodogramComputer extends FixedFourierSeriesP
 
             final double startLoopFrequency = lowestFrequency
                     + (indexCycle * resetCosinSineEvery + numberOfShiftFrequencies) * stepFrequency;
-            computeTrigonometricNumbers(startLoopFrequency);
+            fillCosineSinePhases(startLoopFrequency);
 
             for (int indexRepet = 0; indexRepet < resetCosinSineEvery; indexRepet++) {
 
@@ -159,6 +157,9 @@ class FixedFourierSeriesWeightedPeridodogramComputer extends FixedFourierSeriesP
                     doObservationShuffle(copyOfObservations, iMCPlusOne);
 
                     theCholeskyDecomposition.reset();
+
+                    /* The weights are also shuffled, must redo this computation also */
+                    computeMeanOfJacobianWeighted(normalizedWeights);
 
                     /* Compute the curvature matrix and its decomposition */
                     decomposeAlgebraicSystem();
@@ -182,7 +183,7 @@ class FixedFourierSeriesWeightedPeridodogramComputer extends FixedFourierSeriesP
 
         final double startLoopFrequency = lowestFrequency
                 + (numberOfFullCycles * resetCosinSineEvery + numberOfShiftFrequencies) * stepFrequency;
-        computeTrigonometricNumbers(startLoopFrequency);
+        fillCosineSinePhases(startLoopFrequency);
 
         for (int indexRepet = 0; indexRepet < numberOfRemainingCycles; indexRepet++) {
 
@@ -197,6 +198,9 @@ class FixedFourierSeriesWeightedPeridodogramComputer extends FixedFourierSeriesP
                 doObservationShuffle(copyOfObservations, iMCPlusOne);
 
                 theCholeskyDecomposition.reset();
+
+                /* The weights are also shuffled, must redo this computation also */
+                computeMeanOfJacobianWeighted(normalizedWeights);
 
                 /* Compute the curvature matrix and its decomposition */
                 decomposeAlgebraicSystem();

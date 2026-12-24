@@ -41,21 +41,19 @@ class FixedFourierSeriesUnitWeightPeridodogramComputer extends FixedFourierSerie
                 inputNumberOfShiftFrequencies, inputNumberOfTrialFrequencies, inputResetCosinSineEvery);
     }
 
+    /**
+     * Compute the mean of the Jacobian matrix
+     */
+    @Override
+    protected final void computeMeanOfJacobian() {
+
+        computeMeanOfJacobianUnitWeight();
+    }
+
     @Override
     protected void computeSecondSide(final double[] meanSubtractedObservations, final int iRow) {
 
         computeSecondSideUnitWeight(meanSubtractedObservations, iRow);
-    }
-
-    /**
-     * Compute the cos(phases), sin(phases)
-     *
-     * @param frequency : the input frequency
-     */
-    @Override
-    protected final void computeTrigonometricNumbers(final double frequency) {
-
-        computeTrigonometricNumbersUnitWeight(frequency);
     }
 
     /**

@@ -149,7 +149,7 @@ final class SemiKeplerianWeightedPeriodogramComputer extends FixedFourierSeriesW
 
             final double startLoopFrequency = lowestFrequency
                     + (indexCycle * resetCosinSineEvery + numberOfShiftFrequencies) * stepFrequency;
-            computeTrigonometricNumbers(startLoopFrequency);
+            fillCosineSinePhases(startLoopFrequency);
 
             for (int indexRepet = 0; indexRepet < resetCosinSineEvery; indexRepet++) {
 
@@ -164,6 +164,9 @@ final class SemiKeplerianWeightedPeriodogramComputer extends FixedFourierSeriesW
                     doObservationShuffle(copyOfObservations, iMCPlusOne);
 
                     theCholeskyDecomposition.reset();
+
+                    /* The weights are also shuffled, must redo this computation also */
+                    computeMeanOfJacobianWeighted(normalizedWeights);
 
                     /* Compute the curvature matrix and its decomposition */
                     decomposeAlgebraicSystem();
@@ -187,7 +190,7 @@ final class SemiKeplerianWeightedPeriodogramComputer extends FixedFourierSeriesW
 
         final double startLoopFrequency = lowestFrequency
                 + (numberOfFullCycles * resetCosinSineEvery + numberOfShiftFrequencies) * stepFrequency;
-        computeTrigonometricNumbers(startLoopFrequency);
+        fillCosineSinePhases(startLoopFrequency);
 
         for (int indexRepet = 0; indexRepet < numberOfRemainingCycles; indexRepet++) {
 
@@ -202,6 +205,9 @@ final class SemiKeplerianWeightedPeriodogramComputer extends FixedFourierSeriesW
                 doObservationShuffle(copyOfObservations, iMCPlusOne);
 
                 theCholeskyDecomposition.reset();
+
+                /* The weights are also shuffled, must redo this computation also */
+                computeMeanOfJacobianWeighted(normalizedWeights);
 
                 /* Compute the curvature matrix and its decomposition */
                 decomposeAlgebraicSystem();
