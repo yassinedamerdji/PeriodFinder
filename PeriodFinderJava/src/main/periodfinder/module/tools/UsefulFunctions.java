@@ -32,6 +32,9 @@ public final class UsefulFunctions {
         double floatingPart = doubleValue - (long) doubleValue;
         if (floatingPart < 0.) {
             floatingPart += 1.;
+            if (floatingPart >= 1.) {
+                floatingPart = 0.;
+            }
         }
 
         return floatingPart;

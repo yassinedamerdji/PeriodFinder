@@ -16,6 +16,8 @@ public class UsefulFunctionsTest {
         assertEquals(UsefulFunctions.computeFloatingPart(0.), 0., EPSILON);
         assertEquals(UsefulFunctions.computeFloatingPart(0.1), 0.1, EPSILON);
         assertEquals(UsefulFunctions.computeFloatingPart(-0.1), 0.9, EPSILON);
+        assertEquals(UsefulFunctions.computeFloatingPart(-1e-17), 0., EPSILON);
+        assertEquals(UsefulFunctions.computeFloatingPart(1e-17), 0., EPSILON);
     }
 
     /**

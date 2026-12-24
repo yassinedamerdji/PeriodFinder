@@ -237,6 +237,10 @@ public abstract class PeriodogramLauncher {
      */
     public double[] computePeriodogram(final double[] inputObservations) throws InterruptedException {
 
+        if (inputObservations.length != observationDates.length) {
+            System.out.println("The observations have not the same length as the dates");
+            return null;
+        }
         // pre-process the observations
         final double[] preprocessedObservations = preprocessObservations(inputObservations);
 

@@ -100,7 +100,7 @@ public final class FourierSeriesPeridodogramLauncher extends PeriodogramLauncher
 
         theSeriesType = theType;
         resetCosinSineEvery = inputResetCosinSineEvery;
-        fourierSeriesLength = inputFourierSeriesLength;
+        fourierSeriesLength = Math.min(inputFourierSeriesLength, (observationDates.length - 1) / 2);
 
         if (numberOfThreads == 1) {
             /* No threads : build the object once */
@@ -168,7 +168,7 @@ public final class FourierSeriesPeridodogramLauncher extends PeriodogramLauncher
 
         theSeriesType = theType;
         resetCosinSineEvery = inputResetCosinSineEvery;
-        fourierSeriesLength = inputFourierSeriesLength;
+        fourierSeriesLength = Math.min(inputFourierSeriesLength, (observationDates.length - 1) / 2);
 
         if (numberOfThreads == 1) {
             /* No threads : build the object once */

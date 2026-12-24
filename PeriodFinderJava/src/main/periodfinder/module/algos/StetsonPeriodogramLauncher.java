@@ -105,7 +105,7 @@ public final class StetsonPeriodogramLauncher extends PeriodogramLauncher {
 
             for (int iThread = 0; iThread < numberOfThreadsOneFrequencyMore; iThread++) {
 
-                thePeriodogramComputer[iThread] = new StetsonWeightedPeriodogramComputer(observationDates, weights,
+                thePeriodogramComputer[iThread] = new StetsonWeightedPeriodogramComputer(observationDates, errorBars,
                         lowestFrequency, stepFrequency, indexStartFrequency, numberOfTrialFrequenciesPerThreadPlusOne);
 
                 indexStartFrequency += numberOfTrialFrequenciesPerThreadPlusOne;
@@ -113,7 +113,7 @@ public final class StetsonPeriodogramLauncher extends PeriodogramLauncher {
 
             for (int iThread = numberOfThreadsOneFrequencyMore; iThread < numberOfThreads; iThread++) {
 
-                thePeriodogramComputer[iThread] = new StetsonWeightedPeriodogramComputer(observationDates, weights,
+                thePeriodogramComputer[iThread] = new StetsonWeightedPeriodogramComputer(observationDates, errorBars,
                         lowestFrequency, stepFrequency, indexStartFrequency, numberOfTrialFrequenciesPerThread);
 
                 indexStartFrequency += numberOfTrialFrequenciesPerThread;
