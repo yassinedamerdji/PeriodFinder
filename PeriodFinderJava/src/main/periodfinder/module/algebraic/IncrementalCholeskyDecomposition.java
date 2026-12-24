@@ -57,7 +57,7 @@ public final class IncrementalCholeskyDecomposition {
         /* Find the maximum of the diagonal of matrixL */
         double maximumOfDiagonal = matrixL.get(0);
 
-        for (int indexOfDiagonal = 1; indexOfDiagonal < indexLastColumn; indexOfDiagonal++) {
+        for (int indexOfDiagonal = 1; indexOfDiagonal <= indexLastColumn; indexOfDiagonal++) {
 
             if (maximumOfDiagonal < matrixL.get(indexOfDiagonal)) {
                 maximumOfDiagonal = matrixL.get(indexOfDiagonal);
@@ -78,7 +78,7 @@ public final class IncrementalCholeskyDecomposition {
          * Find the index where square(matrixL(indexOfDiagonal,indexOfDiagonal) /
          * maximumOfDiagonal) > threshold
          */
-        for (int indexOfDiagonal = 0; indexOfDiagonal < indexLastColumn; indexOfDiagonal++) {
+        for (int indexOfDiagonal = 0; indexOfDiagonal <= indexLastColumn; indexOfDiagonal++) {
 
             double theRatio = matrixL.get(indexOfDiagonal) / maximumOfDiagonal;
             theRatio *= theRatio;
