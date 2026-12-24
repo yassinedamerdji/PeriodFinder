@@ -109,6 +109,46 @@ final class AnalysisOfVarianceWeightedPeriodogramComputer extends AnalysisOfVari
     }
 
     /**
+     * Loop over frequencies to compute shuffling data ECDF.
+     */
+    @Override
+    protected void loopFrequenciesShuffleECDF() {
+
+        Arrays.fill(theECDF, 0.);
+
+        /* Create a copy of the observation */
+        final double[][] copyOfObservations = makeCopyOfObservationsForShuffle();
+
+        /* Loop over frequencies */
+        for (int indexOfFrequency = 0; indexOfFrequency < numberOfTrialFrequencies; indexOfFrequency++) {
+
+            currentFrequency = lowestFrequency + (indexOfFrequency + numberOfShiftFrequencies) * stepFrequency;
+
+            /* Loop over shuffling steps */
+            int iMC = 0;
+            while (iMC < numberOfMonteCarloRealizations) {
+
+                /* Do a complete rotation of the observations */
+                final int iMCPlusOne = iMC + 1;
+                doObservationShuffle(copyOfObservations, iMCPlusOne);
+                // Must refill the bins because the weights have changed
+                fillIndexOfBins();
+
+                final double theDistance = computeObservationPeriodogramValue();
+
+                if (theECDF[iMC] < theDistance) {
+                    theECDF[iMC] = theDistance;
+                }
+
+                iMC = iMCPlusOne;
+            }
+        }
+
+        /* Reset the observations to their original state */
+        resetObservationsForShuffle(copyOfObservations);
+    }
+
+    /**
      * Make a copy for observations for shuffle
      *
      * @return a copy of the observations (and the weights if the computation is

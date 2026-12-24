@@ -294,6 +294,11 @@ public abstract class PeriodogramLauncher {
      */
     public double[] computeShuffleECDF(final double[] inputObservations) throws InterruptedException {
 
+        if (inputObservations.length != observationDates.length) {
+            System.out.println("The observations have not the same length as the dates");
+            return null;
+        }
+
         return computeShuffleECDF(inputObservations, inputObservations.length - 1);
     }
 
@@ -437,22 +442,23 @@ public abstract class PeriodogramLauncher {
         // n - n1 = rest
 
         final int totalNumberOfFrequencies = theFrequencyGrid.getNumberOfTrialFrequencies();
-        if (totalNumberOfFrequencies == 0) {
-            numberOfThreads = 0;
-        }
 
-        // The quotient
-        numberOfTrialFrequenciesPerThread = totalNumberOfFrequencies / numberOfThreads;
-        // The rest : will be zero if 1 thread
-        numberOfThreadsOneFrequencyMore = totalNumberOfFrequencies
-                - numberOfThreads * numberOfTrialFrequenciesPerThread;
+        if (totalNumberOfFrequencies <= numberOfThreads) {
 
-        numberOfTrialFrequenciesPerThreadPlusOne = numberOfTrialFrequenciesPerThread + 1;
+            numberOfThreadsOneFrequencyMore = 0;
+            numberOfTrialFrequenciesPerThreadPlusOne = 0;
+            numberOfTrialFrequenciesPerThread = 1;
+            numberOfThreads = totalNumberOfFrequencies;
 
-        // If the number of frequencies is smaller than the number of threads, we modify
-        // the number of threads
-        if (numberOfTrialFrequenciesPerThread == 0) {
-            numberOfThreads = numberOfTrialFrequenciesPerThreadPlusOne;
+        } else {
+
+            // The quotient
+            numberOfTrialFrequenciesPerThread = totalNumberOfFrequencies / numberOfThreads;
+            // The rest : will be zero if 1 thread
+            numberOfThreadsOneFrequencyMore = totalNumberOfFrequencies
+                    - numberOfThreads * numberOfTrialFrequenciesPerThread;
+
+            numberOfTrialFrequenciesPerThreadPlusOne = numberOfTrialFrequenciesPerThread + 1;
         }
     }
 

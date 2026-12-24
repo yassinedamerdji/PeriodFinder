@@ -243,9 +243,6 @@ final class ConditionalEntropyPeriodogramComputer extends PeriodogramComputer {
         /* Create a copy of the observation */
         final double[][] copyOfObservations = makeCopyOfObservationsForShuffle();
 
-        /* Fill the index of bins of flux once */
-        fillIndexOfFluxBins(theObservations);
-
         /* Loop over frequencies */
         for (int indexOfFrequency = 0; indexOfFrequency < numberOfTrialFrequencies; indexOfFrequency++) {
 
@@ -259,6 +256,9 @@ final class ConditionalEntropyPeriodogramComputer extends PeriodogramComputer {
                 /* Do a complete rotation of the observations */
                 final int iMCPlusOne = iMC + 1;
                 doObservationShuffle(copyOfObservations, iMCPlusOne);
+
+                /* Fill the index of bins of flux once */
+                fillIndexOfFluxBins(theObservations);
 
                 final double theDistance = computeObservationPeriodogramValue();
 

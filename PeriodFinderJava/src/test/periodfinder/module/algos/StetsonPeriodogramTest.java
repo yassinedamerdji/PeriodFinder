@@ -136,6 +136,25 @@ public class StetsonPeriodogramTest {
             assertEquals(peridogram1[index], peridogram3[index], EPSILON);
             assertEquals(peridogram1[index], peridogram4[index], EPSILON);
         }
+
+        /* Case where we have less frequencies than threads */
+        final double[] dates2 = new double[] { 0., 1., 2. };
+        final double[] observations2 = dates2;
+        final FrequencyGrid theFrequencyGrid2 = new FrequencyGrid(dates2, 1., 0.2, 1.); // 0 frequencies
+        final StetsonPeriodogramLauncher theLauncherStetson5 = new StetsonPeriodogramLauncher(theFrequencyGrid2, dates2,
+                errorBars, numberOfThreads);
+        final double[] peridogram5 = theLauncherStetson5.computePeriodogram(observations2);
+        assertEquals(peridogram5.length, 0);
+
+        final FrequencyGrid theFrequencyGrid3 = new FrequencyGrid(dates2, 1.0);
+        final StetsonPeriodogramLauncher theLauncherStetson6 = new StetsonPeriodogramLauncher(theFrequencyGrid3, dates2,
+                errorBars, numberOfThreads);
+        final double[] peridogram6 = theLauncherStetson6.computePeriodogram(observations2);
+        assertEquals(peridogram6.length, 1);
+
+        /* length(observations) different than length(dates) */
+        final double[] peridogram7 = theLauncherStetson6.computePeriodogram(observations);
+        assertEquals(peridogram7, null);
     }
 
     /**
@@ -180,11 +199,20 @@ public class StetsonPeriodogramTest {
         final double[] cdf4 = theLauncherStetson4.computeShuffleECDF(observations);
         assertEquals(cdf4.length, numberOfObservationsMinusOne);
 
-        /* Compare the two peridogram */
+        /* Compare the two CDFs */
         for (int index = 0; index < numberOfObservationsMinusOne; index++) {
             assertEquals(cdf1[index], cdf2[index], EPSILON);
             assertEquals(cdf1[index], cdf3[index], EPSILON);
             assertEquals(cdf1[index], cdf4[index], EPSILON);
         }
+
+        /* Case where we have less frequencies than threads */
+        final double[] dates2 = new double[] { 0., 1., 2. };
+        final FrequencyGrid theFrequencyGrid2 = new FrequencyGrid(dates2, 1.0);
+        final StetsonPeriodogramLauncher theLauncherStetson6 = new StetsonPeriodogramLauncher(theFrequencyGrid2, dates2,
+                errorBars, numberOfThreads);
+        /* length(observations) different than length(dates) */
+        final double[] cdf5 = theLauncherStetson6.computeShuffleECDF(observations);
+        assertEquals(cdf5, null);
     }
 }
