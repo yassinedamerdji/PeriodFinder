@@ -134,7 +134,11 @@ public final class FrequencyGrid {
             highestFrequency = nyquistFrequency;
         }
 
-        numberOfTrialFrequencies = 1 + (int) ((highestFrequency - lowestFrequency) / stepOfFrequency);
+        if (highestFrequency >= lowestFrequency) {
+            numberOfTrialFrequencies = 1 + (int) ((highestFrequency - lowestFrequency) / stepOfFrequency);
+        } else {
+            numberOfTrialFrequencies = 0;
+        }
     }
 
     /**

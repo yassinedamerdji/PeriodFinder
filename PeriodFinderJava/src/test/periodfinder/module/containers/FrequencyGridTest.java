@@ -48,7 +48,7 @@ public class FrequencyGridTest {
         assertEquals(theFrequencyGrid4.getStepOfFrequency(), 0.5, UsefulFunctions.EPSILON);
         assertEquals(theFrequencyGrid4.getNyquistFrequency(), 0.5, UsefulFunctions.EPSILON);
         assertEquals(theFrequencyGrid4.getHighestFrequency(), 0.2, UsefulFunctions.EPSILON);
-        assertEquals(theFrequencyGrid4.getNumberOfTrialFrequencies(), 1);
+        assertEquals(theFrequencyGrid4.getNumberOfTrialFrequencies(), 0);
 
         final FrequencyGrid theFrequencyGrid5 = new FrequencyGrid(dates, 1.0);
         assertEquals(theFrequencyGrid5.getTotalTimeSpan(), 2., UsefulFunctions.EPSILON);
@@ -57,5 +57,13 @@ public class FrequencyGridTest {
         assertEquals(theFrequencyGrid5.getNyquistFrequency(), 0.5, UsefulFunctions.EPSILON);
         assertEquals(theFrequencyGrid5.getHighestFrequency(), 0.5, UsefulFunctions.EPSILON);
         assertEquals(theFrequencyGrid5.getNumberOfTrialFrequencies(), 1);
+
+        final FrequencyGrid theFrequencyGrid6 = new FrequencyGrid(dates, 1., 0.2, 1.);
+        assertEquals(theFrequencyGrid6.getTotalTimeSpan(), 2., UsefulFunctions.EPSILON);
+        assertEquals(theFrequencyGrid6.getLowestFrequency(), 0.5, UsefulFunctions.EPSILON);
+        assertEquals(theFrequencyGrid6.getStepOfFrequency(), 0.5, UsefulFunctions.EPSILON);
+        assertEquals(theFrequencyGrid6.getNyquistFrequency(), 0.5, UsefulFunctions.EPSILON);
+        assertEquals(theFrequencyGrid6.getHighestFrequency(), 0.2, UsefulFunctions.EPSILON);
+        assertEquals(theFrequencyGrid6.getNumberOfTrialFrequencies(), 0);
     }
 }
