@@ -30,6 +30,7 @@ numberOfThreads     = 4;
 % The random seed
 randomSeed          = 0;
 % The number of noise realisations to compute Empirical Cumulative Distriution Functions (ECDF)
+% For a fast demo, we put 100 only.
 numberOfMonteCarloRealisations = 100;
 % The probability threshold when the peridogram maximizes
 thresholdMax1       = erf(3 / sqrt(2));
@@ -49,14 +50,15 @@ numberOfPhaseBins   = 10;
 numberOfFluxBins    = 20;
 
 %% Load data corresponding to TESS light curve of a detached eclipsing binary star
-pathToData   = '../data/';
-targetName   = 'Gaia_40041022325608704';
-data         = load([pathToData, targetName, '.txt']);
-targetName   = 'Gaia 40041022325608704';
-truePeriod   = 2.8086;
-dates        = data(:,1);
-observations = data(:,2);
-errorBars    = data(:,3);
+pathToData     = '../data/';
+targetName     = 'ZZ_UMa';
+data           = load([pathToData, targetName, '.txt']);
+targetName     = 'ZZ UMa';
+truePeriod     = 2.299146;
+halfTruePeriod = truePeriod / 2.;
+dates          = data(:,1);
+observations   = data(:,2);
+errorBars      = data(:,3);
 
 %% Clean data : the Java package does not clean the data. Data cleaning must be done before.
 goodData     = isfinite(dates) & isfinite(observations) & isfinite(errorBars);
@@ -130,7 +132,8 @@ plot(axisPeriod, cdfGLS11(indexThresholdMax1) * ones(size(axisPeriod)),'--k')
 plot(axisPeriod, cdfGLS12(indexThresholdMax2) * ones(size(axisPeriod)),'-.k')
 theAxis = axis;
 axis([trialPeriods(end),trialPeriods(1),0,theAxis(4)])
-plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':k','linewidth',2);
+plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':b','linewidth',2);
+plot(halfTruePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':c','linewidth',2);
 plot(trialPeriods(peaksGLS11), peridogramGLS1(peaksGLS11), 'or','linewidth',2);
 plot(trialPeriods(peaksGLS12), peridogramGLS1(peaksGLS12), '+b','linewidth',2);
 box('on')
@@ -138,7 +141,7 @@ set(gca,'xscale','log','linewidth',2,'fontname','times','fontsize',20)
 xlabel('Period [day]','fontname','times','fontsize',20)
 ylabel('F-Statistics','fontname','times','fontsize',20)
 legend('GLS periodogram','3\sigma probability (Gaussian noise)','95% probability (Shuffling)',...
-'True period','Significant peaks with Gaussian noise CDF', 'Significant peaks with shiffle CDF');
+'True period','True period / 2','Significant peaks with Gaussian noise CDF', 'Significant peaks with shiffle CDF');
 title(targetName,'fontname','times','fontsize',20)
 
 %% Compule Fourier peridogram (pure sine + 9 harmonics)
@@ -163,7 +166,8 @@ plot(axisPeriod, cdfGLS101(indexThresholdMax1) * ones(size(axisPeriod)), '--k','
 plot(axisPeriod, cdfGLS102(indexThresholdMax2) * ones(size(axisPeriod)), '-.k','linewidth',2);
 theAxis = axis;
 axis([trialPeriods(end),trialPeriods(1),0,theAxis(4)])
-plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':k','linewidth',2);
+plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':b','linewidth',2);
+plot(halfTruePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':c','linewidth',2);
 plot(trialPeriods(peaksGLS101), peridogramGLS10(peaksGLS101), 'or','linewidth',2);
 plot(trialPeriods(peaksGLS102), peridogramGLS10(peaksGLS102), '+b','linewidth',2);
 box('on')
@@ -171,7 +175,7 @@ set(gca,'xscale','log','linewidth',2,'fontname','times','fontsize',20)
 xlabel('Period [day]','fontname','times','fontsize',20)
 ylabel('F-Statistics','fontname','times','fontsize',20)
 legend('GLS 10 sines periodogram','3\sigma probability (Gaussian noise)','95% probability (Shuffling)',...
-'True period','Significant peaks with Gaussian noise CDF', 'Significant peaks with shiffle CDF');
+'True period','True period / 2','Significant peaks with Gaussian noise CDF', 'Significant peaks with shiffle CDF');
 title(targetName,'fontname','times','fontsize',20)
 
 %% Compule Fourier peridogram pure sine + 9 harmonics. Stop at the maximum significant expansion length
@@ -197,15 +201,16 @@ plot(axisPeriod, cdfGLS101Max(indexThresholdMax1) * ones(size(axisPeriod)), '--k
 plot(axisPeriod, cdfGLS102Max(indexThresholdMax2) * ones(size(axisPeriod)), '-.k','linewidth',2);
 theAxis = axis;
 axis([trialPeriods(end),trialPeriods(1),0,theAxis(4)])
-plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':k','linewidth',2);
+plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':b','linewidth',2);
+plot(halfTruePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':c','linewidth',2);
 plot(trialPeriods(peaksGLS10Max1), peridogramGLS10Max(peaksGLS10Max1), 'or','linewidth',2);
 plot(trialPeriods(peaksGLS10Max2), peridogramGLS10Max(peaksGLS10Max2), '+b','linewidth',2);
 box('on')
 set(gca,'xscale','log','linewidth',2,'fontname','times','fontsize',20)
 xlabel('Period [day]','fontname','times','fontsize',20)
-ylabel('Ratio of variance','fontname','times','fontsize',20)
+ylabel('Unnormalized F-Statistics','fontname','times','fontsize',20)
 legend('GLS higher significant 10 sines periodogram','3\sigma probability (Gaussian noise)','95% probability (Shuffling)',...
-'True period','Significant peaks with Gaussian noise CDF', 'Significant peaks with shiffle CDF');
+'True period','True period / 2','Significant peaks with Gaussian noise CDF', 'Significant peaks with shiffle CDF');
 title(targetName,'fontname','times','fontsize',20)
 
 %% Compule Fourier peridogram pure sine + 9 harmonics. Stop at the minimum significant expansion length
@@ -231,15 +236,16 @@ plot(axisPeriod, cdfGLS101Min(indexThresholdMax1) * ones(size(axisPeriod)), '--k
 plot(axisPeriod, cdfGLS102Min(indexThresholdMax2) * ones(size(axisPeriod)), '--k','linewidth',2);
 theAxis = axis;
 axis([trialPeriods(end),trialPeriods(1),0,theAxis(4)])
-plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':k','linewidth',2);
+plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':b','linewidth',2);
+plot(halfTruePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':c','linewidth',2);
 plot(trialPeriods(peaksGLS10Min1), peridogramGLS10Min(peaksGLS10Min1), 'or','linewidth',2);
 plot(trialPeriods(peaksGLS10Min2), peridogramGLS10Min(peaksGLS10Min2), '+b','linewidth',2);
 box('on')
 set(gca,'xscale','log','linewidth',2,'fontname','times','fontsize',20)
 xlabel('Period [day]','fontname','times','fontsize',20)
-ylabel('Ratio of variance','fontname','times','fontsize',20)
+ylabel('Unnormalized F-Statistics','fontname','times','fontsize',20)
 legend('GLS lower significant 10 sines periodogram','3\sigma probability (Gaussian noise)','95% probability (Shuffling)',...
-'True period','Significant peaks with Gaussian noise CDF', 'Significant peaks with shiffle CDF');
+'True period','True period / 2','Significant peaks with Gaussian noise CDF', 'Significant peaks with shiffle CDF');
 title(targetName,'fontname','times','fontsize',20)
 
 %% Compute the Entropy peridogram
@@ -264,7 +270,8 @@ plot(axisPeriod, entropyCDF1(indexThresholdMin1) * ones(size(axisPeriod)), '--k'
 plot(axisPeriod, entropyCDF2(indexThresholdMin2) * ones(size(axisPeriod)), '-.k','linewidth',2);
 theAxis = axis;
 axis([trialPeriods(end),trialPeriods(1),0,theAxis(4)])
-plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':k','linewidth',2);
+plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':b','linewidth',2);
+plot(halfTruePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':c','linewidth',2);
 plot(trialPeriods(peaksEntropy1), entropyPeridogram(peaksEntropy1), 'or','linewidth',2);
 plot(trialPeriods(peaksEntropy2), entropyPeridogram(peaksEntropy2), '+b','linewidth',2);
 box('on')
@@ -272,7 +279,7 @@ set(gca,'xscale','log','linewidth',2,'fontname','times','fontsize',20)
 xlabel('Period [day]','fontname','times','fontsize',20)
 ylabel('Entropy','fontname','times','fontsize',20)
 legend('Entropy periodogram','3\sigma probability (Gaussian noise)','95% probability (Shuffling)',...
-'True period','Significant peaks with Gaussian noise CDF', 'Significant peaks with shiffle CDF');
+'True period','True period / 2','Significant peaks with Gaussian noise CDF', 'Significant peaks with shiffle CDF');
 title(targetName,'fontname','times','fontsize',20)
 
 %% Compule Analysis of Variance (AoV) peridogram
@@ -297,7 +304,8 @@ plot(axisPeriod, aovCDF1(indexThresholdMax1) * ones(size(axisPeriod)), '--k','li
 plot(axisPeriod, aovCDF2(indexThresholdMax2) * ones(size(axisPeriod)), '-.k','linewidth',2);
 theAxis = axis;
 axis([trialPeriods(end),trialPeriods(1),0,theAxis(4)])
-plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':k','linewidth',2);
+plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':b','linewidth',2);
+plot(halfTruePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':c','linewidth',2);
 plot(trialPeriods(peaksAoV1), aovPeridogram(peaksAoV1), 'or','linewidth',2);
 plot(trialPeriods(peaksAoV2), aovPeridogram(peaksAoV2), '+b','linewidth',2);
 box('on')
@@ -305,7 +313,7 @@ set(gca,'xscale','log','linewidth',2,'fontname','times','fontsize',20)
 xlabel('Period [day]','fontname','times','fontsize',20)
 ylabel('Entropy','fontname','times','fontsize',20)
 legend('Analysis of Variance periodogram','3\sigma probability (Gaussian noise)','95% probability (Shuffling)',...
-'True period','Significant peaks with Gaussian noise CDF', 'Significant peaks with shiffle CDF');
+'True period','True period / 2','Significant peaks with Gaussian noise CDF', 'Significant peaks with shiffle CDF');
 title(targetName,'fontname','times','fontsize',20)
 
 %% Compule Stetson peridogram
@@ -329,7 +337,8 @@ plot(axisPeriod, stesonCDF1(indexThresholdMin1) * ones(size(axisPeriod)), '--k',
 plot(axisPeriod, stesonCDF2(indexThresholdMin2) * ones(size(axisPeriod)), '-.k','linewidth',2);
 theAxis = axis;
 axis([trialPeriods(end),trialPeriods(1),0,theAxis(4)])
-plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':k','linewidth',2);
+plot(truePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':b','linewidth',2);
+plot(halfTruePeriod * ones(size(axisPeriod)),(0 : theAxis(4) / 100 : theAxis(4))', ':c','linewidth',2);
 plot(trialPeriods(peaksStetson1), stesonPeridogram(peaksStetson1), 'or','linewidth',2);
 plot(trialPeriods(peaksStetson2), stesonPeridogram(peaksStetson2), '+b','linewidth',2);
 box('on')
@@ -337,6 +346,5 @@ set(gca,'xscale','log','linewidth',2,'fontname','times','fontsize',20)
 xlabel('Period [day]','fontname','times','fontsize',20)
 ylabel('Entropy','fontname','times','fontsize',20)
 legend('Stetson periodogram','3\sigma probability (Gaussian noise)','95% probability (Shuffling)',...
-'True period','Significant peaks with Gaussian noise CDF', 'Significant peaks with shiffle CDF');
+'True period','True period / 2','Significant peaks with Gaussian noise CDF', 'Significant peaks with shiffle CDF');
 title(targetName,'fontname','times','fontsize',20)
-

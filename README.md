@@ -19,10 +19,11 @@ This package includes the following algorithms:
 2) This is an iterative (1) fit   : we successively increase m and compare the obtained \chi^2 using F-Tests. We select the highest m for which
    the fit is significantly better than the previous smaller values of m.
    This algorithm is more suitable for detached eclipsing binary light curves for which the fit requires a large value of m.
-   The statistics is not an F-variable like in (1) but the ratio of the power divided by the variance of data (which are dependant variables).
+   The test statistic is an unnormalized $F$-variable whose degrees of freedom vary across peaks.
 
 3) Similar to (2) except that we stop at the smallest value of m for which the fit is significantly better than smaller values of m.
    This algorithm is more suitable for pulsating star light curves.
+   The test statistic is an unnormalized $F$-variable whose degrees of freedom vary across peaks.
 
 4) The Semi Keplerian periodogram : Damerdji et al. 2026 (https://arxiv.org/pdf/2612.07386)
    This algorithm is designed for radial velocity curves of spectroscopic binary stars.
@@ -43,8 +44,8 @@ There are 3 functionalities for each algorithm:
 
 2) Compute the False Alarm distribution function using white noise realisations on the time sampling of the observations.
 
-3) Compute the False Alarm distribution function by shuffling the observations. For a set of N observations, we apply N-1 global rotations of 
-   the observations: i^th observation becomes (i+1)^th observation, then (i+2)^th observation, ....
+3) Compute the False Alarm distribution function by shuffling the observations. For a set of N observations, we apply N-1 circular permutations 
+   of the observations followed by a swap of the first and the middle observations.
 
 This package supports both single-thread and multi-threads processing.
 The Jar file has been compiled with Java OpenJDK-11. To compile with another java version, adapt the compilation script "PeriodFinderJava/makeJar.sh".

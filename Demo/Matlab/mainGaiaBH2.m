@@ -34,6 +34,7 @@ numberOfThreads     = 4;
 % The random seed
 randomSeed          = 0;
 % The number of noise realisations to compute Empirical Cumulative Distriution Functions (ECDF)
+% For a fast demo, we put 100 only.
 numberOfMonteCarloRealisations = 100;
 % The probability threshold when the peridogram maximizes
 threshold           = 0.95;
