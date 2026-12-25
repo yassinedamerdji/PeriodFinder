@@ -62,11 +62,15 @@ dates        = data(:,1);
 observations = data(:,2);
 errorBars    = data(:,3);
 
-%% Clean data
+%% Clean data : the Java package does not clean the data. Data cleaning must be done before.
 goodData     = isfinite(dates) & isfinite(observations) & isfinite(errorBars);
 dates        = dates(goodData);
 observations = observations(goodData);
 errorBars    = errorBars(goodData);
+
+if length(dates) < 5
+    error('No enough data to do period search');
+end
 
 % The index of the probability threshold in shuffle ECDF functions
 indexThresholdMax2  = floor(thresholdMax2 * (length(dates) - 1));
