@@ -14,7 +14,7 @@ This package includes the following algorithms:
 1) A generalisation of the least square periodogram \chi^2(frequency). For every trial frequency, we fit in least square sence:
    observation_i = \sum_{j = 0}^m {a_j cos(2 \pi j frequency_ time_i) + b_j sin(2 \pi j frequency_ time_i)}
    The case (m = 1) corresponds to the GLS periodogram, proposed by Heck, A.; Manfroid, J.; Mersch, G., 1985A%26AS...59...63H,
-   then reinvented by Zechmeister and Kürster 2009A%26A...496..577Z.
+   then reinvented by Zechmeister and Kürster 2009A%26A...496..577Z. The Lomb-Scargle original version was missing a mean term making it biased.
    
 2) This is an iterative (1) fit   : we successively increase m and compare the obtained \chi^2 using F-Tests. We select the highest m for which
    the fit is significantly better than the previous smaller values of m.
