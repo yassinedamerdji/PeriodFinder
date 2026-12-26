@@ -19,11 +19,11 @@ This package includes the following algorithms:
 2) This is an iterative (1) fit   : we successively increase m and compare the obtained \chi^2 using F-Tests. We select the highest m for which
    the fit is significantly better than the previous smaller values of m.
    This algorithm is more suitable for detached eclipsing binary light curves for which the fit requires a large value of m.
-   The test statistic is an unnormalized $F$-variable whose degrees of freedom vary across peaks.
+   The test statistic is an unnormalized F-variable whose degrees of freedom vary across peaks.
 
 3) Similar to (2) except that we stop at the smallest value of m for which the fit is significantly better than smaller values of m.
    This algorithm is more suitable for pulsating star light curves.
-   The test statistic is an unnormalized $F$-variable whose degrees of freedom vary across peaks.
+   The test statistic is an unnormalized F-variable whose degrees of freedom vary across peaks.
 
 4) The Semi Keplerian periodogram : Damerdji et al. 2026 (https://arxiv.org/pdf/2612.07386)
    This algorithm is designed for radial velocity curves of spectroscopic binary stars.
